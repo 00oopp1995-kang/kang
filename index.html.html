@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0B0719">
+    <title>RIBBON STAR - 강희선 리듬체조 스튜디오</title>
+    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22RIBBON%20STAR%20-%20%EA%B0%95%ED%9D%AC%EC%84%A0%20%EB%A6%AC%EB%93%AC%EC%B2%B4%EC%A1%B0%22%2C%22short_name%22%3A%22RIBBON%20STAR%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0719%22%2C%22theme_color%22%3A%22%230B0719%22%7D">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0B0719;
+            color: #F8FAFC;
+            overscroll-behavior-y: none;
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .gold-foil {
+            background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 50%, #FBBF24 100%);
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 55%, #FDE047 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cute-bounce {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease;
+        }
+        .cute-bounce:active {
+            transform: scale(0.95);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes cheerJump {
+            0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+            25% { transform: translateY(-10px) scale(1.03) rotate(-1.5deg); }
+            50% { transform: translateY(0) scale(0.99) rotate(0deg); }
+            75% { transform: translateY(-8px) scale(1.03) rotate(1.5deg); }
+        }
+        .anim-cheer-jump {
+            animation: cheerJump 1.1s ease-in-out infinite;
+        }
+        @keyframes clapPulse {
+            0%, 100% { transform: scale(1) rotate(-8deg); }
+            50% { transform: scale(1.24) rotate(8deg); }
+        }
+        .anim-clap {
+            animation: clapPulse 0.45s ease-in-out infinite;
+        }
+        /* ADMIN ON 모드일 때 수정 가능한 모든 글자 시각 표시 */
+        body.admin-editing [data-edit-key] {
+            outline: 1.5px dashed rgba(251, 191, 36, 0.75);
+            outline-offset: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+        }
+        body.admin-editing [data-edit-key]::after {
+            content: ' ✏️';
+            font-size: 10px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#070412]">
+    <div class="w-full max-w-[430px] min-h-screen bg-[#0B0719] relative flex flex-col shadow-[0_0_60px_rgba(139,92,246,0.2)] border-x border-white/5 pb-24">
+        
+        <!-- 최상단 고정 헤더 -->
+        <header class="sticky top-0 z-40 bg-[#0B0719]/95 backdrop-blur-xl border-b border-amber-300/15 px-4 pt-3.5 pb-3">
+            <!-- 1줄: RIBBON STAR 브랜드 타이틀 -->
+            <div class="text-center mb-2.5">
+                <h1 data-edit-key="brand_title" class="font-cinzel text-[21px] font-extrabold tracking-[0.14em] gold-text leading-tight">
+                    👑 RIBBON STAR
+                </h1>
+                <p data-edit-key="brand_subtitle" class="text-[10px] font-bold tracking-[0.22em] text-amber-200/75 mt-0.5">
+                    KANG HEE SUN RHYTHMIC GYMNASTICS
+                </p>
+            </div>
+
+            <!-- 2줄: ADMIN 모드 & 힐링 BGM & 링크설정 -->
+            <div class="flex items-center justify-between gap-1.5 mb-2.5">
+                <button type="button" id="coachModeBtn" onclick="toggleCoachMode()" class="cute-bounce px-3 py-1.5 rounded-full bg-white/10 border border-amber-300/35 text-[11px] font-extrabold text-amber-200 flex items-center gap-1.5">
+                    <span id="coachModeIcon">🔒</span>
+                    <span id="coachModeLabel">ADMIN</span>
+                </button>
+
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="pianoToggleBtn" onclick="window.PianoOnly.toggle()" class="cute-bounce px-2.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-[11px] font-extrabold text-amber-200 flex items-center gap-1 shadow">
+                        <span id="pianoToggleIcon">🎵</span>
+                        <span id="pianoToggleText">힐링 BGM ON</span>
+                    </button>
+                    <button type="button" onclick="openSocialSettingsModal()" class="cute-bounce px-2.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-slate-200 flex items-center gap-1">
+                        <span>⚙️</span>
+                        <span>링크설정</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ADMIN 전용 안내 배너 -->
+            <div id="adminEditBanner" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/50 text-[10px] font-black text-amber-100 text-center">
+                👑 관리자 편집 모드 ON · 노란 점선이 표시된 어떤 글자든 터치하면 바로 수정할 수 있어요!
+            </div>
+
+            <!-- 3줄: 강희선 리듬체조 인스타 / 유튜브 위아래 2단 버튼 -->
+            <div class="flex flex-col gap-1.5">
+                <button type="button" onclick="openSocialExternal('instagram')" class="cute-bounce w-full py-2 px-3.5 rounded-full bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-1.5">
+                    <span data-edit-key="btn_insta_label">📸 강희선 리듬체조 인스타</span>
+                    <span class="text-[11px] opacity-90">↗</span>
+                </button>
+                <button type="button" onclick="openSocialExternal('youtube')" class="cute-bounce w-full py-2 px-3.5 rounded-full bg-gradient-to-r from-[#DC2626] to-[#B91C1C] text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-1.5">
+                    <span data-edit-key="btn_youtube_label">▶️ 강희선 리듬체조 유튜브</span>
+                    <span class="text-[11px] opacity-90">↗</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="flex-1 px-4 pt-4">
+            
+            <!-- ================= TAB 1: 스튜디오 홈 ================= -->
+            <section id="tab-studio" class="space-y-4">
+                <!-- 대표 프로필 히어로 카드 -->
+                <div class="relative rounded-[30px] p-5 bg-gradient-to-b from-[#1E1442] via-[#150E30] to-[#0E0922] border border-amber-300/25 shadow-[0_12px_36px_rgba(0,0,0,0.45)] text-center overflow-hidden">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-300/30 bg-black/25 mb-4">
+                        <span class="text-rose-400 text-xs">✦</span>
+                        <span data-edit-key="hero_badge_text" class="font-cinzel text-[11px] font-bold tracking-[0.2em] text-amber-200">RHYTHMIC GYMNASTICS STUDIO</span>
+                        <span class="text-rose-400 text-xs">✦</span>
+                    </div>
+
+                    <!-- 대표 원형 사진 프레임 -->
+                    <div class="relative w-36 h-36 mx-auto mb-4">
+                        <div onclick="triggerHeroPhotoUpload()" class="cute-bounce cursor-pointer w-full h-full rounded-full p-1 gold-foil shadow-[0_0_28px_rgba(245,158,11,0.35)]">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-white border-2 border-[#0B0719]">
+                                <img id="heroDirectorImg" src="" alt="강희선 선생님 대표 사진" class="w-full h-full object-cover object-top">
+                            </div>
+                        </div>
+                        <button type="button" onclick="triggerHeroPhotoUpload()" class="cute-bounce absolute -bottom-1 -right-1 px-2.5 py-1 rounded-full bg-[#160F30] border border-amber-300/60 text-[10px] font-extrabold text-amber-200 shadow-lg flex items-center gap-1">
+                            <span>📷 내 사진</span>
+                        </button>
+                        <input type="file" id="heroPhotoFileInput" accept="image/*" class="hidden" onchange="handleHeroPhotoChange(event)">
+                    </div>
+
+                    <div class="flex items-center justify-center gap-2 mb-1.5">
+                        <span data-edit-key="hero_director_label" class="font-cinzel text-[11px] font-bold tracking-[0.22em] text-amber-300/90">DIRECTOR · KANG HEE SUN</span>
+                        <button type="button" onclick="openHeroTitleEditModal()" class="cute-bounce px-2.5 py-0.5 rounded-full bg-white/10 border border-amber-300/35 text-[10px] font-bold text-amber-200">
+                            ✏️ EDIT
+                        </button>
+                    </div>
+
+                    <h2 id="heroMainTitle" data-edit-key="hero_main_title" class="text-[21px] font-black text-white leading-snug tracking-tight mb-1.5">
+                        강희선 선생님과 함께하는<br>아름다운 리듬체조 ✨
+                    </h2>
+                    <p id="heroSubTitle" data-edit-key="hero_sub_title" class="text-xs text-slate-300/85 leading-relaxed">
+                        우아한 선과 유연성, 음악이 어우러지는 키즈·주니어 전문 리듬체조 아카데미
+                    </p>
+                </div>
+
+                <!-- 제미나이 AI 리듬체조 코치 -->
+                <div class="rounded-[26px] p-4 bg-[#160F30] border border-violet-400/25 shadow-lg">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-violet-500 to-fuchsia-500 flex items-center justify-center text-xs shadow">✨</span>
+                            <div>
+                                <h3 data-edit-key="ai_section_title" class="text-xs font-black text-white">제미나이 AI 리듬체조 코치</h3>
+                                <p data-edit-key="ai_section_subtitle" class="text-[10px] text-violet-200/75">수구 선택부터 스트레칭까지 무엇이든 물어보세요!</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/30 text-[9px] font-bold text-violet-200">GEMINI AI</span>
+                    </div>
+
+                    <form onsubmit="handleAiAsk(event)" class="flex gap-1.5 mb-2.5">
+                        <input type="text" id="aiQuestionInput" placeholder="예: 초등학생 첫 수업 후프/볼 중 뭐가 좋을까요?" class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300">
+                        <button type="submit" class="cute-bounce px-3.5 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black shrink-0">질문</button>
+                    </form>
+
+                    <!-- 추천 빠른 질문칩 -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5">
+                        <button type="button" onclick="askQuickTopic('첫 수업 준비물과 복장은 어떻게 준비하나요?')" data-edit-key="chip_prep_label" class="cute-bounce shrink-0 px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-amber-100">🩰 첫 수업 준비물</button>
+                        <button type="button" onclick="askQuickTopic('후프와 볼 중 입문 수구로 무엇이 좋을까요?')" data-edit-key="chip_hoopball_label" class="cute-bounce shrink-0 px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-amber-100">⭕ 후프 vs 볼 입문</button>
+                        <button type="button" onclick="askQuickTopic('다리찢기 스플릿을 다치지 않고 늘리는 방법이 궁금해요.')" data-edit-key="chip_split_label" class="cute-bounce shrink-0 px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-amber-100">🤸 안전한 스플릿</button>
+                        <button type="button" onclick="askQuickTopic('리본이 엉키지 않게 돌리는 기본기를 알려주세요.')" data-edit-key="chip_ribbon_label" class="cute-bounce shrink-0 px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-amber-100">🎀 리본 기본기</button>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-[#0B0719]/80 border border-amber-300/20">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="aiAnswerTopicBadge" data-edit-key="ai_answer_badge" class="text-[10px] font-extrabold text-amber-300/90">💬 강희선 스튜디오 코칭 안내</span>
+                            <button type="button" onclick="openAiReplyEditModal()" class="cute-bounce px-2.5 py-1 rounded-full bg-white/10 border border-amber-300/35 text-[10px] font-bold text-amber-200">
+                                ✏️ 답변 수정
+                            </button>
+                        </div>
+                        <div id="aiAnswerBox" onclick="if(state.isCoachMode) openAiReplyEditModal()" class="text-xs text-slate-200 leading-relaxed">
+                            안녕하세요! <strong class="text-amber-200">강희선 리듬체조 스튜디오 AI 코치</strong>입니다. 🌟<br>
+                            아이의 연령이나 궁금한 수구(후프·볼·곤봉·리본), 유연성 훈련에 대해 질문해 주시면 친절히 안내해 드릴게요!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4대 수구 마스터 가이드 (사진 & 글자 모두 직접 교체 기능 포함) -->
+                <div class="rounded-[26px] p-4 bg-[#160F30] border border-amber-300/20 shadow-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-black text-white flex items-center gap-1.5">
+                            <span>🎀</span>
+                            <span data-edit-key="apparatus_section_title">4대 수구(Apparatus) 마스터 가이드</span>
+                        </h3>
+                        <span data-edit-key="apparatus_section_hint" class="text-[10px] text-amber-200/80 font-bold">터치하여 보기</span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2 mb-3">
+                        <button type="button" id="app-btn-hoop" onclick="selectApparatus('hoop')" class="cute-bounce p-2 rounded-2xl border border-amber-300/50 bg-amber-400/20 text-center flex flex-col items-center justify-center">
+                            <div id="app-thumb-hoop" class="w-10 h-10 mb-1 flex items-center justify-center text-xl">⭕</div>
+                            <div data-edit-key="app_tab_hoop" class="text-[11px] font-black text-amber-200">후프</div>
+                        </button>
+                        <button type="button" id="app-btn-ball" onclick="selectApparatus('ball')" class="cute-bounce p-2 rounded-2xl border border-white/10 bg-white/5 text-center flex flex-col items-center justify-center">
+                            <div id="app-thumb-ball" class="w-10 h-10 mb-1 flex items-center justify-center text-xl">🔮</div>
+                            <div data-edit-key="app_tab_ball" class="text-[11px] font-bold text-slate-300">볼</div>
+                        </button>
+                        <button type="button" id="app-btn-clubs" onclick="selectApparatus('clubs')" class="cute-bounce p-2 rounded-2xl border border-white/10 bg-white/5 text-center flex flex-col items-center justify-center">
+                            <div id="app-thumb-clubs" class="w-10 h-10 mb-1 flex items-center justify-center text-xl">🎳</div>
+                            <div data-edit-key="app_tab_clubs" class="text-[11px] font-bold text-slate-300">곤봉</div>
+                        </button>
+                        <button type="button" id="app-btn-ribbon" onclick="selectApparatus('ribbon')" class="cute-bounce p-2 rounded-2xl border border-white/10 bg-white/5 text-center flex flex-col items-center justify-center">
+                            <div id="app-thumb-ribbon" class="w-10 h-10 mb-1 flex items-center justify-center text-xl">🎗️</div>
+                            <div data-edit-key="app_tab_ribbon" class="text-[11px] font-bold text-slate-300">리본</div>
+                        </button>
+                    </div>
+
+                    <input type="file" id="apparatusPhotoFileInput" accept="image/*" class="hidden" onchange="handleApparatusPhotoChange(event)">
+                    <div id="apparatusDetailCard" class="p-3.5 rounded-2xl bg-[#0B0719]/85 border border-white/10"></div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: 클래스 · 무대 ================= -->
+            <section id="tab-class" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 data-edit-key="class_tab_title" class="text-base font-black text-white">🎬 클래스 · 스페셜 무대</h2>
+                        <p data-edit-key="class_tab_subtitle" class="text-[11px] text-slate-400">강희선 선생님의 시범 레슨과 발표회 하이라이트</p>
+                    </div>
+                    <button type="button" onclick="openPostModal()" class="cute-bounce px-3.5 py-2 rounded-full gold-foil text-[#0B0719] text-xs font-black shadow-lg">
+                        + 레슨 등록
+                    </button>
+                </div>
+
+                <!-- 카테고리 필터 -->
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="filterFeed('all', this)" class="feed-filter-btn px-3 py-1.5 rounded-full gold-foil text-[#0B0719] text-[11px] font-black">전체</button>
+                    <button type="button" onclick="filterFeed('기초루틴', this)" class="feed-filter-btn px-3 py-1.5 rounded-full bg-white/10 text-slate-200 text-[11px] font-bold">기초루틴</button>
+                    <button type="button" onclick="filterFeed('수구테크닉', this)" class="feed-filter-btn px-3 py-1.5 rounded-full bg-white/10 text-slate-200 text-[11px] font-bold">수구테크닉</button>
+                    <button type="button" onclick="filterFeed('무대·공지', this)" class="feed-filter-btn px-3 py-1.5 rounded-full bg-white/10 text-slate-200 text-[11px] font-bold">무대·공지</button>
+                </div>
+
+                <div id="classFeedList" class="space-y-3"></div>
+            </section>
+
+            <!-- ================= TAB 3: 나만의 연습실 ================= -->
+            <section id="tab-practice" class="hidden space-y-4">
+                <!-- 학생 이름 배지 등록 카드 -->
+                <div class="rounded-[24px] p-4 bg-gradient-to-r from-[#1E1442] to-[#160F30] border border-amber-300/25 flex items-center justify-between gap-2">
+                    <div>
+                        <span data-edit-key="practice_room_badge" class="text-[10px] font-bold text-amber-300/85 block">MY PRACTICE ROOM (개인 기기 전용 저장)</span>
+                        <h2 id="studentBadgeTitle" class="text-sm font-black text-white mt-0.5">👑 리듬체조 요정 연습실</h2>
+                    </div>
+                    <button type="button" onclick="openStudentNameModal()" class="cute-bounce px-3 py-1.5 rounded-full bg-white/10 border border-amber-300/35 text-[11px] font-extrabold text-amber-200 shrink-0">
+                        ✏️ 내 이름 등록
+                    </button>
+                </div>
+
+                <!-- 강희선 선생님 기본 박수 칭찬 무대 & 동영상/사진 등록 바 -->
+                <div class="p-3.5 rounded-[24px] bg-[#160F30] border border-amber-300/30 shadow-lg">
+                    <div class="flex items-center justify-between gap-2.5 mb-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img id="practiceFullBodyPreview" src="" alt="강희선 선생님 전신 사진" class="w-12 h-16 rounded-xl object-cover object-top border border-amber-300/50 bg-white shrink-0">
+                            <div class="min-w-0">
+                                <p data-edit-key="praise_stage_title" class="text-xs font-black text-amber-200 truncate">💃 선생님 기본 박수 칭찬 무대</p>
+                                <p id="fullBodyStatusText" class="text-[10px] text-slate-300/85 leading-snug mt-0.5">연습 일기를 남기면 선생님이 나타나 박수쳐요!</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="triggerTeacherPraise()" class="cute-bounce px-3 py-2 rounded-xl gold-foil text-[#0B0719] text-[11px] font-black shrink-0 shadow">
+                            칭찬 보기 👏
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10">
+                        <button type="button" onclick="triggerPraiseVideoUpload()" class="cute-bounce py-2 px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-[10px] font-extrabold text-center">
+                            🎥 기본 폰 영상
+                        </button>
+                        <button type="button" onclick="openPraiseYoutubeModal()" class="cute-bounce py-2 px-2 rounded-xl bg-red-500/25 hover:bg-red-500/35 border border-red-400/45 text-red-100 text-[10px] font-extrabold text-center">
+                            ▶️ 기본 유튜브
+                        </button>
+                        <button type="button" onclick="triggerFullBodyPhotoUpload()" class="cute-bounce py-2 px-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-300/45 text-rose-100 text-[10px] font-extrabold text-center">
+                            📷 박수 사진
+                        </button>
+                    </div>
+                    <input type="file" id="fullBodyPhotoFileInput" accept="image/*" class="hidden" onchange="handleFullBodyPhotoChange(event)">
+                    <input type="file" id="praiseVideoFileInput" accept="video/*,*/*" class="hidden" onchange="handlePraiseVideoChange(event)">
+                    <input type="file" id="levelPraiseVideoFileInput" accept="video/*,*/*" class="hidden" onchange="handleLevelPraiseVideoChange(event)">
+                </div>
+
+                <!-- Lv.1 ~ Lv.50 단계별 성장 트레이닝 체크리스트 (동작마다 그림 일러스트 안내 포함) -->
+                <div class="rounded-[24px] p-4 bg-[#160F30] border border-amber-300/25 shadow-lg">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span id="trainingLevelBadge" class="px-2.5 py-0.5 rounded-full gold-foil text-[#0B0719] text-[11px] font-black">Lv.1</span>
+                                <span id="trainingTierBadge" class="text-[11px] font-extrabold text-amber-200">🌱 Lv.1 리본 새싹 · 기초 입문</span>
+                            </div>
+                            <h3 id="trainingLevelTitle" class="text-xs font-black text-white mt-1">Lv.1 발끝 포인 & 바른 척추 깨우기</h3>
+                        </div>
+                        <span id="stretchProgressText" class="text-[11px] font-extrabold text-amber-300 shrink-0">0 / 5 완료</span>
+                    </div>
+
+                    <p data-edit-key="pose_guide_banner" class="text-[10px] text-amber-200/85 bg-amber-400/10 border border-amber-300/20 rounded-xl px-2.5 py-1.5 mb-2.5">
+                        🎨 어떤 자세인지 궁금하면 각 동작의 <strong>[그림 보기 🎨]</strong>를 눌러 그림을 보고 따라 해보세요!
+                    </p>
+
+                    <!-- 레벨 전용 칭찬 영상/멘트 등록 배너 -->
+                    <div class="mb-3 p-2.5 rounded-2xl bg-black/35 border border-amber-300/25 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span id="levelCustomRewardStatus" class="text-[10px] font-bold text-amber-200/90 block truncate">
+                                ✨ Lv.1 클리어 시 기본 칭찬 영상 재생 중
+                            </span>
+                        </div>
+                        <button type="button" id="openLevelRewardBtn" onclick="openLevelRewardModal()" class="cute-bounce px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/45 text-[10px] font-black text-amber-100 shrink-0">
+                            🎬 Lv.1 전용 영상·멘트
+                        </button>
+                    </div>
+
+                    <!-- 레벨 진행 바 및 단계 이동 컨트롤 -->
+                    <div class="mb-3">
+                        <div class="w-full h-2 rounded-full bg-black/45 overflow-hidden border border-white/10 mb-2">
+                            <div id="levelProgressBar" class="h-full gold-foil transition-all duration-300" style="width: 2%;"></div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" onclick="changeTrainingLevel(-1)" class="cute-bounce px-2.5 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-slate-200">◀ 이전 레벨</button>
+                            <span data-edit-key="level_up_hint" class="text-[10px] text-slate-400">5가지 완료 시 자동 레벨업! (최대 Lv.50)</span>
+                            <button type="button" onclick="changeTrainingLevel(1)" class="cute-bounce px-2.5 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-slate-200">다음 레벨 ▶</button>
+                        </div>
+                    </div>
+
+                    <div id="stretchChecklist" class="space-y-2"></div>
+                </div>
+
+                <!-- 오늘의 연습 일기 작성 & 저장 -->
+                <div class="rounded-[24px] p-4 bg-[#160F30] border border-amber-300/20">
+                    <h3 data-edit-key="diary_section_title" class="text-xs font-black text-white mb-1">📝 오늘의 연습 일기 남기기</h3>
+                    <p data-edit-key="diary_section_desc" class="text-[10px] text-slate-400 mb-2.5">작성한 기록은 내 스마트폰에만 안전하게 저장되며, 저장 즉시 선생님이 칭찬해 주십니다!</p>
+                    <textarea id="practiceDiaryInput" rows="3" placeholder="예: 오늘 나비 자세랑 발끝 포인 그림을 보고 똑같이 따라 했어요!" class="w-full p-3 rounded-2xl bg-black/40 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-300 mb-2.5"></textarea>
+                    <button type="button" onclick="savePracticeDiary()" data-edit-key="diary_submit_btn" class="cute-bounce w-full py-3 rounded-2xl gold-foil text-[#0B0719] text-xs font-black shadow-lg">
+                        ✨ 연습 기록 저장하고 선생님 칭찬받기 👏
+                    </button>
+
+                    <div id="practiceDiaryList" class="mt-3.5 space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 4: 나의 SNS 자랑하기 ================= -->
+            <section id="tab-sns" class="hidden space-y-4">
+                <!-- 상단 안내 및 무료 등록 버튼 카드 -->
+                <div class="rounded-[26px] p-4 bg-gradient-to-br from-[#23144B] via-[#170F34] to-[#0E0922] border border-amber-300/30 shadow-lg">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <span data-edit-key="sns_badge_label" class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-300/40 text-[10px] font-black text-fuchsia-200">RIBBON STAR SNS LOUNGE</span>
+                            <h2 data-edit-key="sns_tab_title" class="text-base font-black text-white mt-1.5">📸 나의 SNS 자랑하기</h2>
+                        </div>
+                        <button type="button" onclick="openSnsRegisterModal()" class="cute-bounce px-3.5 py-2 rounded-full gold-foil text-[#0B0719] text-xs font-black shadow-lg shrink-0">
+                            + 무료 등록하기
+                        </button>
+                    </div>
+                    <p data-edit-key="sns_tab_desc" class="text-[11px] text-slate-300 leading-relaxed">
+                        무료로 가입 인사말과 나만의 <strong>인스타그램 · 틱톡</strong> 링크를 등록해 보세요! 릴스나 게시물 주소를 넣으면 카드에 바로 미리보기가 뜹니다 ✨
+                    </p>
+                </div>
+
+                <!-- SNS 채널 필터 -->
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="filterSnsCards('all', this)" class="sns-filter-btn px-3 py-1.5 rounded-full gold-foil text-[#0B0719] text-[11px] font-black">전체 멤버</button>
+                    <button type="button" onclick="filterSnsCards('instagram', this)" class="sns-filter-btn px-3 py-1.5 rounded-full bg-white/10 text-slate-200 text-[11px] font-bold">📸 인스타그램</button>
+                    <button type="button" onclick="filterSnsCards('tiktok', this)" class="sns-filter-btn px-3 py-1.5 rounded-full bg-white/10 text-slate-200 text-[11px] font-bold">🎵 틱톡</button>
+                </div>
+
+                <!-- 등록된 멤버 SNS 카드 목록 -->
+                <div id="snsMemberList" class="space-y-3"></div>
+            </section>
+        </main>
+
+        <!-- 하단 네비게이션 바 (4개 메뉴) -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-[#0E0922]/95 backdrop-blur-xl border-t border-amber-300/15 px-2.5 py-2 flex items-center justify-around gap-1">
+            <button type="button" id="nav-studio" onclick="switchTab('studio')" class="cute-bounce flex-1 py-1.5 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex flex-col items-center gap-0.5 text-amber-200">
+                <span class="text-base">👑</span>
+                <span data-edit-key="nav_studio_label" class="text-[10px] font-black">스튜디오</span>
+            </button>
+            <button type="button" id="nav-class" onclick="switchTab('class')" class="cute-bounce flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-slate-400">
+                <span class="text-base">🎬</span>
+                <span data-edit-key="nav_class_label" class="text-[10px] font-bold">클래스·무대</span>
+            </button>
+            <button type="button" id="nav-practice" onclick="switchTab('practice')" class="cute-bounce flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-slate-400">
+                <span class="text-base">❤️</span>
+                <span data-edit-key="nav_practice_label" class="text-[10px] font-bold">연습실</span>
+            </button>
+            <button type="button" id="nav-sns" onclick="switchTab('sns')" class="cute-bounce flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-slate-400">
+                <span class="text-base">📸</span>
+                <span data-edit-key="nav_sns_label" class="text-[10px] font-bold">나의 SNS</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ================= 모달: 무료 회원 가입 & 나의 SNS 자랑하기 등록 ================= -->
+    <div id="snsRegisterModal" class="hidden fixed inset-0 z-[105] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[355px] rounded-[28px] bg-[#160F30] border-2 border-amber-300/50 p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-black text-amber-200">📸 무료 가입 & 나의 SNS 자랑하기</h3>
+                <button type="button" onclick="closeSnsRegisterModal()" class="text-slate-400 text-xs font-bold">닫기 ✕</button>
+            </div>
+            <p class="text-[11px] text-slate-300 mb-3 leading-relaxed">
+                누구나 무료로 가입 인사말과 본인의 <strong>인스타그램·틱톡 주소</strong>를 등록할 수 있어요! (인스타 릴스/게시물 링크를 넣으면 카드에 미리보기가 표시됩니다)
+            </p>
+
+            <label class="block text-[10px] font-bold text-amber-200 mb-1">👑 이름 또는 닉네임 (필수)</label>
+            <input type="text" id="snsMemberNameInput" placeholder="예: 리본요정 지민" class="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white mb-2.5 focus:outline-none focus:border-amber-300">
+
+            <label class="block text-[10px] font-bold text-amber-200 mb-1">💌 가입 인사말 & 연습 다짐 (필수)</label>
+            <textarea id="snsMemberGreetingInput" rows="2" placeholder="예: 안녕하세요! 후프와 리본 연습 영상 올리는 초등 리듬체조 꿈나무예요 💖" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/15 text-xs text-white mb-2.5 focus:outline-none focus:border-amber-300"></textarea>
+
+            <label class="block text-[10px] font-bold text-pink-300 mb-1">📸 인스타그램 프로필 또는 릴스/게시물 링크</label>
+            <input type="url" id="snsInstaUrlInput" placeholder="https://www.instagram.com/아이디 또는 릴스주소" class="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white mb-2.5 focus:outline-none focus:border-pink-400">
+
+            <label class="block text-[10px] font-bold text-cyan-300 mb-1">🎵 틱톡(TikTok) 프로필 또는 영상 링크 (선택)</label>
+            <input type="url" id="snsTiktokUrlInput" placeholder="https://www.tiktok.com/@아이디" class="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white mb-3 focus:outline-none focus:border-cyan-400">
+
+            <div class="flex gap-2">
+                <button type="button" onclick="closeSnsRegisterModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-300">취소</button>
+                <button type="button" onclick="saveSnsMemberCard()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black shadow">무료 등록 완료 ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 동작 자세 일러스트 그림 가이드 ================= -->
+    <div id="poseGuideModal" class="hidden fixed inset-0 z-[96] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[345px] rounded-[30px] bg-gradient-to-b from-[#23164E] to-[#120B29] border-2 border-amber-300/50 p-5 shadow-2xl text-center">
+            <div class="flex items-center justify-between mb-2">
+                <span id="poseModalStepBadge" class="px-2.5 py-0.5 rounded-full gold-foil text-[#0B0719] text-[10px] font-black">Lv.1 · 1번 동작</span>
+                <button type="button" onclick="closePoseGuideModal()" class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold text-slate-200">닫기 ✕</button>
+            </div>
+
+            <h3 id="poseModalTitle" class="text-sm font-black text-white leading-snug mb-2.5">
+                나비 자세로 양 무릎 바닥 누르기
+            </h3>
+
+            <!-- 귀여운 자세 일러스트 그림 카드 -->
+            <div class="w-56 h-48 mx-auto rounded-[24px] p-1 gold-foil shadow-lg mb-3">
+                <div id="poseIllustrationBox" class="w-full h-full rounded-[20px] bg-[#FFFBEB] overflow-hidden flex items-center justify-center">
+                </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-black/40 border border-amber-300/25 text-left mb-3.5">
+                <div class="flex items-center justify-between mb-0.5">
+                    <p class="text-[10px] font-black text-amber-300">💡 강희선 선생님의 쉬운 따라하기 팁</p>
+                    <button type="button" onclick="editCurrentPoseText()" class="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-bold text-amber-200">✏️ 문구 수정</button>
+                </div>
+                <p id="poseModalTip" class="text-xs text-slate-100 leading-relaxed">
+                    두 발바닥을 서로 마주 붙이고 양손으로 발끝을 잡은 뒤, 나비 날개처럼 무릎을 바닥 쪽으로 부드럽게 눌러주세요!
+                </p>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="closePoseGuideModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">닫기</button>
+                <button type="button" id="poseModalCompleteBtn" onclick="completePoseFromModal()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black shadow">✅ 따라 했어요! 체크</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 만능 글자 편집기 (앱 내 모든 텍스트 수정) ================= -->
+    <div id="universalTextEditModal" class="hidden fixed inset-0 z-[110] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[355px] rounded-[28px] bg-[#160F30] border-2 border-amber-300/55 p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-1.5">
+                <h3 id="universalEditTitle" class="text-sm font-black text-amber-200">✏️ 글자 직접 수정하기</h3>
+                <button type="button" onclick="closeUniversalTextEditModal()" class="text-slate-400 text-xs font-bold">닫기</button>
+            </div>
+            <p id="universalEditHint" class="text-[11px] text-slate-300 mb-3">원하시는 문구로 고치신 뒤 [저장하기]를 누르시면 영구 반영됩니다.</p>
+            <textarea id="universalEditTextarea" rows="5" class="w-full p-3 rounded-2xl bg-black/50 border border-white/15 text-xs text-white leading-relaxed focus:outline-none focus:border-amber-300 mb-3"></textarea>
+            <div class="flex gap-2">
+                <button type="button" onclick="resetUniversalTextEdit()" class="px-3 py-2.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-300">기본 복원</button>
+                <button type="button" onclick="closeUniversalTextEditModal()" class="px-3 py-2.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-300">취소</button>
+                <button type="button" onclick="saveUniversalTextEdit()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black">저장하기 ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 담당자(ADMIN) 비밀번호 인증 ================= -->
+    <div id="coachPinModal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[330px] rounded-[28px] bg-[#160F30] border border-amber-300/45 p-5 shadow-2xl text-center">
+            <h3 id="pinModalTitle" class="text-sm font-black text-amber-200 mb-1.5">🔐 담당자(ADMIN) 비밀번호 확인</h3>
+            <p id="pinModalDesc" class="text-[11px] text-slate-300 mb-3">강희선 선생님 전용 비밀번호를 입력해 주세요.</p>
+            <input type="password" id="coachPinInput" placeholder="비밀번호 (4~12자)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-center text-sm text-white mb-3 focus:outline-none focus:border-amber-300" onkeydown="if(event.key==='Enter') submitCoachPin()">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeCoachPinModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-300">취소</button>
+                <button type="button" onclick="submitCoachPin()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 소셜 채널 링크 설정 ================= -->
+    <div id="socialSettingsModal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] rounded-[28px] bg-[#160F30] border border-amber-300/40 p-5 shadow-2xl">
+            <h3 class="text-sm font-black text-amber-200 mb-3">⚙️ 인스타 · 유튜브 채널 주소 설정</h3>
+            <label class="block text-[10px] font-bold text-slate-300 mb-1">📸 인스타그램 주소</label>
+            <input type="url" id="instagramUrlInput" placeholder="https://www.instagram.com/..." class="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/15 text-xs text-white mb-2.5">
+            <label class="block text-[10px] font-bold text-slate-300 mb-1">▶️ 유튜브 채널 주소</label>
+            <input type="url" id="youtubeUrlInput" placeholder="https://www.youtube.com/..." class="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/15 text-xs text-white mb-3">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeSocialSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-300">취소</button>
+                <button type="button" onclick="saveSocialLinks()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: AI 코치 안내 답변 직접 수정 ================= -->
+    <div id="aiReplyEditModal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[350px] rounded-[28px] bg-[#160F30] border border-amber-300/45 p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-black text-amber-200">✏️ AI 코치 안내 문구 직접 수정</h3>
+                <button type="button" onclick="closeAiReplyEditModal()" class="text-slate-400 text-xs font-bold">닫기</button>
+            </div>
+            <p class="text-[11px] text-slate-300 mb-2.5">원하시는 안내 문구로 자유롭게 수정하신 뒤 저장해 주세요.</p>
+            <textarea id="editAiReplyTextarea" rows="5" class="w-full p-3 rounded-2xl bg-black/45 border border-white/15 text-xs text-white leading-relaxed focus:outline-none focus:border-amber-300 mb-3"></textarea>
+            <div class="flex gap-2">
+                <button type="button" onclick="resetCurrentAiReply()" class="px-3 py-2.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-300">기본 복원</button>
+                <button type="button" onclick="closeAiReplyEditModal()" class="px-3 py-2.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-300">취소</button>
+                <button type="button" onclick="saveCurrentAiReply()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black">저장하기 ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 클래스/무대 새 게시물 등록 ================= -->
+    <div id="postModal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] rounded-[28px] bg-[#160F30] border border-amber-300/35 p-5 shadow-2xl">
+            <h3 class="text-sm font-black text-white mb-3">🎬 새 레슨 · 무대 영상 등록</h3>
+            <select id="postCategoryInput" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white mb-2.5">
+                <option value="기초루틴">기초루틴</option>
+                <option value="수구테크닉">수구테크닉</option>
+                <option value="무대·공지">무대·공지</option>
+            </select>
+            <input type="text" id="postTitleInput" placeholder="레슨 제목 (예: 후프 기본 스윙 3단계)" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white mb-2.5">
+            <input type="url" id="postYoutubeInput" placeholder="유튜브 영상 링크 (선택사항)" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white mb-2.5">
+            <textarea id="postDescInput" rows="3" placeholder="동작 포인트나 공지 내용을 적어주세요." class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white mb-3"></textarea>
+            <div class="flex gap-2">
+                <button type="button" onclick="closePostModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-300">취소</button>
+                <button type="button" onclick="saveNewPost()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black">등록하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 학생 이름 등록 ================= -->
+    <div id="studentNameModal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[320px] rounded-[28px] bg-[#160F30] border border-amber-300/35 p-5 shadow-2xl text-center">
+            <h3 class="text-sm font-black text-white mb-1">👑 내 연습실 이름 등록</h3>
+            <p class="text-[11px] text-slate-300 mb-3">이름을 입력하면 선생님이 이름을 불러주며 칭찬해 주셔요!</p>
+            <input type="text" id="studentNameInput" placeholder="예: 김서연" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-center text-xs text-white mb-3">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeStudentNameModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-300">취소</button>
+                <button type="button" onclick="saveStudentName()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 기본 유튜브 칭찬 영상 URL 등록 ================= -->
+    <div id="praiseYoutubeModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] rounded-[28px] bg-[#160F30] border border-red-400/35 p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-sm font-black text-white">▶️ 기본 유튜브 칭찬 영상 연결</h3>
+                <button type="button" onclick="closePraiseYoutubeModal()" class="text-slate-400 text-xs font-bold">닫기</button>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+                유튜브에 올리신 선생님의 기본 박수·칭찬 영상(또는 쇼츠) 주소를 붙여 넣어 주세요!
+            </p>
+            <input type="url" id="praiseYoutubeInput" placeholder="https://youtube.com/shorts/..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white mb-3">
+            <div class="flex gap-2">
+                <button type="button" onclick="clearPraiseYoutubeUrl()" class="px-3 py-2.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-300">해제</button>
+                <button type="button" onclick="savePraiseYoutubeFromModal()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 text-white text-xs font-black">영상 연결하기 ▶️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 레벨별 전용 칭찬 영상 & 칭찬 말씀 설정 ================= -->
+    <div id="levelRewardModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[350px] rounded-[28px] bg-[#160F30] border border-amber-300/45 p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <h3 id="levelRewardModalTitle" class="text-sm font-black text-amber-200">🎬 Lv.1 전용 칭찬 영상 · 말씀</h3>
+                <button type="button" onclick="closeLevelRewardModal()" class="text-slate-400 text-xs font-bold">닫기</button>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+                이 레벨의 5가지 훈련을 완료했을 때만 특별히 나올 <strong>선생님의 폰 동영상, 유튜브 영상, 또는 칭찬 말씀</strong>을 등록하세요!
+            </p>
+
+            <div class="p-2.5 rounded-2xl bg-black/35 border border-white/10 mb-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-bold text-amber-200 block">🎥 이 레벨 전용 폰 동영상</span>
+                    <span id="levelVideoFileStatus" class="text-[10px] text-slate-400 truncate block">등록된 전용 폰 영상 없음</span>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                    <button type="button" onclick="triggerLevelVideoSelect()" class="cute-bounce px-2.5 py-1.5 rounded-xl gold-foil text-[#0B0719] text-[10px] font-black">영상 선택</button>
+                    <button type="button" onclick="removeLevelVideoFile()" class="cute-bounce px-2.5 py-1.5 rounded-xl bg-white/10 text-[10px] font-bold text-slate-300">삭제</button>
+                </div>
+            </div>
+
+            <label class="block text-[10px] font-bold text-red-300 mb-1">▶️ 이 레벨 전용 유튜브 영상 링크 (선택)</label>
+            <input type="url" id="levelRewardYoutubeInput" placeholder="https://youtube.com/shorts/..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white mb-3">
+
+            <label class="block text-[10px] font-bold text-amber-200 mb-1">💌 이 레벨 클리어 축하 말씀 (선택)</label>
+            <textarea id="levelRewardMessageInput" rows="2" placeholder="예: 와! 1레벨 나비 자세를 완벽히 마스터했구나! 이제 2레벨로 도전하자!" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white mb-3"></textarea>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="resetCurrentLevelReward()" class="px-3 py-2.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-300">초기화</button>
+                <button type="button" onclick="saveCurrentLevelReward()" class="flex-1 py-2.5 rounded-xl gold-foil text-[#0B0719] text-xs font-black">이 레벨에 저장하기 ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달: 강희선 선생님 박수 칭찬 축하 팝업 ================= -->
+    <div id="praiseModal" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[350px] rounded-[32px] bg-gradient-to-b from-[#251752] via-[#160F30] to-[#0B0719] border-2 border-amber-300/60 p-5 shadow-[0_0_50px_rgba(245,158,11,0.4)] text-center relative overflow-hidden">
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <span class="anim-clap text-2xl">👏</span>
+                <span id="praiseBadgeLabel" class="px-3 py-1 rounded-full gold-foil text-[#0B0719] text-[10px] font-black tracking-wider">BRAVO · 참 잘했어요!</span>
+                <span class="anim-clap text-2xl">👏</span>
+            </div>
+
+            <div class="anim-cheer-jump relative mx-auto my-2 w-48 h-64 rounded-[26px] p-1 gold-foil shadow-[0_14px_34px_rgba(244,63,94,0.45)]">
+                <div class="w-full h-full rounded-[22px] overflow-hidden bg-white relative flex items-center justify-center">
+                    <img id="praiseTeacherPhoto" src="" alt="기뻐하며 박수치는 강희선 선생님" class="w-full h-full object-cover object-top">
+                    <video id="praiseTeacherVideo" class="hidden w-full h-full object-cover bg-black" playsinline loop controls></video>
+                    <iframe id="praiseTeacherYoutube" class="hidden w-full h-full bg-black border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent py-1.5 px-2 pointer-events-none">
+                        <span class="text-[10px] font-extrabold text-amber-200">👏 강희선 선생님 박수 응원 중! 💖</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="praiseModalTitle" class="text-lg font-black text-amber-200 mt-3 mb-1">정말 너무 잘했어요!</h3>
+            <p id="praiseModalMessage" class="text-xs text-white/90 leading-relaxed mb-4">
+                강희선 선생님이 진심으로 기뻐하시며 박수를 보내주십니다! ✨
+            </p>
+
+            <button type="button" onclick="closePraiseModal()" class="cute-bounce w-full py-3 rounded-2xl gold-foil text-[#0B0719] text-xs font-black shadow-lg">
+                감사합니다! 계속 연습할게요 💖
+            </button>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toastBox" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-full bg-[#1E1442] border border-amber-300/60 text-xs font-extrabold text-amber-100 shadow-2xl flex items-center gap-2 whitespace-nowrap">
+        <span id="toastIcon">✨</span>
+        <span id="toastText">완료되었습니다</span>
+    </div>
+
+    <script>
+        // 안전한 로컬 스토리지 유틸
+        function getSavedData(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw !== null ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+        function setSavedData(key, val) {
+            try {
+                localStorage.setItem(key, JSON.stringify(val));
+            } catch (e) {}
+        }
+
+        // 전역 상태
+        const state = {
+            isCoachMode: false,
+            coachPin: getSavedData('rg_coach_pin', ''),
+            pendingCoachAction: null,
+            instagramUrl: getSavedData('rg_instagram_url', 'https://www.instagram.com'),
+            youtubeUrl: getSavedData('rg_youtube_url', 'https://www.youtube.com'),
+            heroPhoto: getSavedData('rg_hero_photo', ''),
+            heroMainTitle: getSavedData('rg_hero_main', '강희선 선생님과 함께하는<br>아름다운 리듬체조 ✨'),
+            heroSubTitle: getSavedData('rg_hero_sub', '우아한 선과 유연성, 음악이 어우러지는 키즈·주니어 전문 리듬체조 아카데미'),
+            selectedApparatus: 'hoop',
+            apparatusPhotos: getSavedData('rg_apparatus_photos', {
+                hoop: '',
+                ball: '',
+                clubs: '',
+                ribbon: ''
+            }),
+            posts: getSavedData('rg_posts', [
+                {
+                    id: 1,
+                    category: '기초루틴',
+                    title: '발끝 포인 & 바른 리듬체조 자세 만들기',
+                    youtube: '',
+                    desc: '무릎을 쭉 펴고 발끝까지 에너지를 보내는 리듬체조의 가장 기본이 되는 자세 연습입니다.',
+                    date: '공지 레슨'
+                },
+                {
+                    id: 2,
+                    category: '수구테크닉',
+                    title: '후프 & 볼 입문 기초 감각 익히기',
+                    youtube: '',
+                    desc: '후프 손목 돌리기와 볼 부드럽게 바운스하기 기초 연결 동작을 함께 익혀보아요!',
+                    date: '추천 루틴'
+                }
+            ]),
+            currentFilter: 'all',
+            studentName: getSavedData('rg_student_name', ''),
+            currentLevel: Math.min(50, Math.max(1, Number(getSavedData('rg_current_level', 1)) || 1)),
+            stretches: getSavedData('rg_stretches', [false, false, false, false, false]),
+            diaries: getSavedData('rg_diaries', []),
+            fullBodyPraisePhoto: getSavedData('rg_fullbody_photo', ''),
+            praiseYoutubeUrl: getSavedData('rg_praise_youtube', ''),
+            praiseVideoUrl: '',
+            levelRewards: getSavedData('rg_level_rewards', {}),
+            levelVideoObjectUrls: {},
+            activePoseIndex: 0,
+            currentAiTopicKey: 'welcome',
+            customAiReplies: getSavedData('rg_custom_ai_replies', {}),
+            snsFilter: 'all',
+            snsMembers: getSavedData('rg_sns_members', [
+                {
+                    id: 101,
+                    name: '강희선 디렉터 (공식)',
+                    greeting: 'RIBBON STAR 스튜디오에 오신 것을 환영합니다! 여러분의 멋진 인스타그램과 틱톡 채널도 자유롭게 자랑해 주세요 ✨',
+                    instagram: 'https://www.instagram.com',
+                    tiktok: '',
+                    likes: 12,
+                    date: '공식 환영 인사',
+                    approved: true
+                }
+            ])
+        };
+
+        const APPARATUS_DATA = {
+            hoop: {
+                emoji: '⭕',
+                name: '후프',
+                title: '⭕ 후프 (Hoop)',
+                level: '입문·초급 추천',
+                summary: '공간을 가르는 시원한 회전과 굴리기, 통과 점프가 매력적인 수구입니다.',
+                tips: '손목에 힘을 빼고 엄지와 검지 사이로 후프가 부드럽게 돌아가도록 리듬을 타보세요!'
+            },
+            ball: {
+                emoji: '🔮',
+                name: '볼',
+                title: '🔮 볼 (Ball)',
+                level: '유연성·감각',
+                summary: '공을 쥐지 않고 손바닥 위에 얹어 굴리고 튕기는 우아한 수구입니다.',
+                tips: '손가락으로 공을 움켜쥐지 말고 손바닥을 펴서 몸의 곡선을 따라 부드럽게 굴려주세요.'
+            },
+            clubs: {
+                emoji: '🎳',
+                name: '곤봉',
+                title: '🎳 곤봉 (Clubs)',
+                level: '양손 협응력',
+                summary: '두 개의 곤봉으로 풍차 돌리기, 던지고 받기를 펼치는 경쾌한 수구입니다.',
+                tips: '양손의 속도를 똑같이 맞추고, 곤봉 끝부분을 가볍게 잡아 손목 스냅으로 돌려보세요.'
+            },
+            ribbon: {
+                emoji: '🎗️',
+                name: '리본',
+                title: '🎗️ 리본 (Ribbon)',
+                level: '표현력·예술성',
+                summary: '6m 리본으로 공중에 뱀 모양과 나선형을 수놓는 리듬체조의 꽃입니다.',
+                tips: '리본 끝이 바닥에 닿지 않도록 어깨부터 손끝까지 끊기지 않게 계속 움직여 주세요!'
+            }
+        };
+
+        // 기본 프로필 SVG
+        window.KANG_DEFAULT_PORTRAIT = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FFFBEB"/>
+                        <stop offset="100%" stop-color="#FEF3C7"/>
+                    </linearGradient>
+                </defs>
+                <rect width="240" height="240" fill="url(#bg)"/>
+                <path d="M58 118 C55 62, 185 62, 182 118 C184 152, 168 166, 154 162 L86 162 C72 166, 56 152, 58 118 Z" fill="#291D18"/>
+                <path d="M52 240 C58 188, 182 188, 188 240 Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+                <rect x="106" y="150" width="28" height="36" rx="12" fill="#F5CBA7"/>
+                <path d="M98 184 Q120 202 142 184" fill="none" stroke="#F59E0B" stroke-width="3"/>
+                <ellipse cx="120" cy="116" rx="38" ry="46" fill="#FAD7B8"/>
+                <path d="M82 106 C92 78, 148 78, 158 106 C146 86, 118 88, 82 106 Z" fill="#291D18"/>
+                <circle cx="80" cy="134" r="10" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+                <circle cx="160" cy="134" r="10" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+                <ellipse cx="105" cy="114" rx="4" ry="3.2" fill="#1F2937"/>
+                <ellipse cx="135" cy="114" rx="4" ry="3.2" fill="#1F2937"/>
+                <path d="M107 134 Q120 146 133 134 Z" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>
+            </svg>
+        `);
+
+        // 기본 전신 KOREA 트레이닝복 박수 일러스트
+        window.KANG_KOREA_FULLBODY_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 360">
+                <rect width="260" height="360" fill="#F5EFE6"/>
+                <rect x="0" y="295" width="260" height="65" fill="#E8D5B7"/>
+                <line x1="0" y1="315" x2="260" y2="330" stroke="#1E3A8A" stroke-width="4"/>
+                <rect x="0" y="155" width="260" height="7" fill="#D4A373"/>
+                <rect x="205" y="155" width="8" height="145" fill="#475569"/>
+                <path d="M98 62 C98 35, 162 35, 162 62 L162 85 L98 85 Z" fill="#1F2937"/>
+                <circle cx="130" cy="36" r="12" fill="#1F2937"/>
+                <ellipse cx="130" cy="68" rx="22" ry="26" fill="#FAD7B8"/>
+                <ellipse cx="121" cy="66" rx="2.5" ry="2" fill="#111827"/>
+                <ellipse cx="139" cy="66" rx="2.5" ry="2" fill="#111827"/>
+                <path d="M121 78 Q130 86 139 78 Z" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.5"/>
+                <path d="M88 215 L172 215 L166 345 L134 345 L130 260 L126 345 L94 345 Z" fill="#CBD5E1"/>
+                <path d="M84 102 C95 94, 165 94, 176 102 L182 218 L78 218 Z" fill="#18181B"/>
+                <text x="140" y="132" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="11">KOREA</text>
+                <rect x="172" y="136" width="12" height="8" fill="#FFFFFF" rx="1"/>
+                <circle cx="178" cy="140" r="2.2" fill="#DC2626"/>
+                <path d="M84 106 L74 156 L124 142 L120 128 L94 138 Z" fill="#18181B"/>
+                <path d="M176 106 L186 156 L136 142 L140 128 L166 138 Z" fill="#18181B"/>
+                <ellipse cx="127" cy="133" rx="7" ry="11" fill="#FAD7B8" transform="rotate(-12 127 133)"/>
+                <ellipse cx="133" cy="133" rx="7" ry="11" fill="#FAD7B8" transform="rotate(12 133 133)"/>
+                <text x="95" y="122" font-size="14">✨</text>
+                <text x="155" y="122" font-size="14">✨</text>
+            </svg>
+        `);
+
+        // 🎨 아이들이 보고 쉽게 따라 할 수 있는 자세별 일러스트 그림 도감
+        function getPoseIllustrationSvg(poseKey) {
+            const head = (cx, cy) => `
+                <circle cx="${cx}" cy="${cy - 8}" r="7" fill="#3B2314"/>
+                <circle cx="${cx}" cy="${cy}" r="11" fill="#FCD5B5"/>
+                <circle cx="${cx - 3.5}" cy="${cy - 1}" r="1.4" fill="#1E293B"/>
+                <circle cx="${cx + 3.5}" cy="${cy - 1}" r="1.4" fill="#1E293B"/>
+                <path d="M${cx - 3} ${cy + 3.5} Q${cx} ${cy + 6.5} ${cx + 3} ${cy + 3.5}" fill="none" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round"/>
+            `;
+            const floor = `<rect x="0" y="156" width="220" height="36" fill="#FDE68A" opacity="0.55"/><line x1="16" y1="156" x2="204" y2="156" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>`;
+
+            const illustrations = {
+                point: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M58 106 L58 152 L148 152" fill="none" stroke="#EC4899" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M148 152 L172 155" fill="none" stroke="#FCD5B5" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M58 106 L58 128" fill="none" stroke="#EC4899" stroke-width="13" stroke-linecap="round"/>
+                        <path d="M58 114 L78 148" fill="none" stroke="#FCD5B5" stroke-width="6" stroke-linecap="round"/>
+                        ${head(58, 86)}
+                        <path d="M150 136 Q168 134 176 146" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="3 3"/>
+                        <text x="122" y="128" fill="#BE185D" font-size="11" font-weight="900">발끝 쭉! 포인 ✨</text>
+                    </svg>`,
+                butterfly: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M110 132 L66 150 L110 153 L154 150 Z" fill="none" stroke="#EC4899" stroke-width="9" stroke-linejoin="round"/>
+                        <rect x="99" y="96" width="22" height="36" rx="10" fill="#F43F5E"/>
+                        <path d="M100 104 L88 136 L110 150 M120 104 L132 136 L110 150" fill="none" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(110, 78)}
+                        <text x="42" y="138" font-size="16">🦋</text>
+                        <text x="160" y="138" font-size="16">🦋</text>
+                        <text x="58" y="34" fill="#BE185D" font-size="11" font-weight="900">발바닥 붙이고 무릎 살랑살랑!</text>
+                    </svg>`,
+                sidebend: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M84 152 L110 136 L136 152" fill="none" stroke="#EC4899" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M110 136 Q116 112 132 98" fill="none" stroke="#F43F5E" stroke-width="14" stroke-linecap="round"/>
+                        <path d="M130 98 Q148 80 162 96" fill="none" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        <path d="M126 106 L146 144" fill="none" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(138, 84)}
+                        <text x="48" y="34" fill="#BE185D" font-size="11" font-weight="900">옆구리를 무지개처럼 길게 늘려요!</text>
+                    </svg>`,
+                cobra: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M40 151 L114 151 Q136 151 144 114" fill="none" stroke="#EC4899" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M144 118 L144 153" fill="none" stroke="#FCD5B5" stroke-width="6" stroke-linecap="round"/>
+                        ${head(146, 95)}
+                        <text x="54" y="34" fill="#BE185D" font-size="11" font-weight="900">손바닥 짚고 가슴 활짝! 🐍</text>
+                    </svg>`,
+                stand: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <line x1="105" y1="106" x2="105" y2="154" stroke="#EC4899" stroke-width="7" stroke-linecap="round"/>
+                        <line x1="115" y1="106" x2="115" y2="154" stroke="#EC4899" stroke-width="7" stroke-linecap="round"/>
+                        <rect x="100" y="72" width="20" height="36" rx="9" fill="#F43F5E"/>
+                        <path d="M100 78 L92 112 M120 78 L128 112" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(110, 54)}
+                        <text x="55" y="28" fill="#BE185D" font-size="11" font-weight="900">키가 커지듯 바르게 서요! ✨</text>
+                    </svg>`,
+                lunge: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M48 152 L106 124 L144 124 L144 152" fill="none" stroke="#EC4899" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="108" y1="124" x2="108" y2="88" stroke="#F43F5E" stroke-width="13" stroke-linecap="round"/>
+                        <path d="M108 94 L138 124" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(108, 70)}
+                        <text x="48" y="32" fill="#BE185D" font-size="11" font-weight="900">앞무릎 굽히고 골반 지긋이!</text>
+                    </svg>`,
+                catcow: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M76 153 L76 122 Q110 96 144 122 L144 153" fill="none" stroke="#EC4899" stroke-width="10" stroke-linecap="round"/>
+                        <line x1="144" y1="122" x2="144" y2="153" stroke="#FCD5B5" stroke-width="6" stroke-linecap="round"/>
+                        ${head(154, 114)}
+                        <text x="52" y="34" fill="#BE185D" font-size="11" font-weight="900">고양이처럼 등을 동그랗게! 🐱</text>
+                    </svg>`,
+                passe: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <line x1="108" y1="104" x2="108" y2="154" stroke="#EC4899" stroke-width="7.5" stroke-linecap="round"/>
+                        <path d="M112 104 L134 118 L112 130" fill="none" stroke="#EC4899" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="100" y="70" width="20" height="36" rx="9" fill="#F43F5E"/>
+                        <path d="M100 76 L76 62 M120 76 L144 62" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(110, 52)}
+                        <text x="48" y="28" fill="#BE185D" font-size="11" font-weight="900">학처럼 한 발로 멋지게 균형! 🦩</text>
+                    </svg>`,
+                plank: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <line x1="44" y1="152" x2="154" y2="122" stroke="#EC4899" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M152 124 L152 152 L168 152" fill="none" stroke="#FCD5B5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        ${head(166, 112)}
+                        <text x="52" y="34" fill="#BE185D" font-size="11" font-weight="900">배에 힘 주고 미끄럼틀처럼 일직선!</text>
+                    </svg>`,
+                arabesque: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <line x1="112" y1="104" x2="112" y2="154" stroke="#EC4899" stroke-width="7.5" stroke-linecap="round"/>
+                        <line x1="112" y1="104" x2="52" y2="96" stroke="#EC4899" stroke-width="7.5" stroke-linecap="round"/>
+                        <line x1="112" y1="104" x2="142" y2="86" stroke="#F43F5E" stroke-width="12" stroke-linecap="round"/>
+                        <line x1="138" y1="88" x2="174" y2="82" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(152, 74)}
+                        <text x="52" y="30" fill="#BE185D" font-size="11" font-weight="900">백조처럼 한 다리 뒤로 쭉! 🦢</text>
+                    </svg>`,
+                split: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <line x1="36" y1="152" x2="184" y2="152" stroke="#EC4899" stroke-width="10" stroke-linecap="round"/>
+                        <rect x="100" y="106" width="20" height="44" rx="9" fill="#F43F5E"/>
+                        <path d="M100 116 L84 148 M120 116 L136 148" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(110, 88)}
+                        <text x="48" y="34" fill="#BE185D" font-size="11" font-weight="900">일직선 다리 찢기 스플릿! 🤸</text>
+                    </svg>`,
+                basket: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M74 106 Q110 162 146 106" fill="none" stroke="#EC4899" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M136 112 L76 106" fill="none" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(148, 92)}
+                        <text x="54" y="34" fill="#BE185D" font-size="11" font-weight="900">발목 잡고 예쁜 꽃바구니 자세! 🧺</text>
+                    </svg>`,
+                bridge: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M62 153 Q110 86 158 153" fill="none" stroke="#EC4899" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M88 112 Q110 98 132 112" fill="none" stroke="#F43F5E" stroke-width="13" stroke-linecap="round"/>
+                        ${head(144, 126)}
+                        <text x="52" y="34" fill="#BE185D" font-size="11" font-weight="900">배꼽을 천장으로! 무지개 브릿지 🌈</text>
+                    </svg>`,
+                handstand: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <rect x="156" y="24" width="10" height="132" fill="#CBD5E1" rx="2"/>
+                        <line x1="138" y1="153" x2="138" y2="112" stroke="#FCD5B5" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="128" y="78" width="20" height="36" rx="9" fill="#F43F5E"/>
+                        <line x1="134" y1="78" x2="146" y2="28" stroke="#EC4899" stroke-width="7.5" stroke-linecap="round"/>
+                        <line x1="142" y1="78" x2="152" y2="28" stroke="#EC4899" stroke-width="7.5" stroke-linecap="round"/>
+                        ${head(122, 124)}
+                        <text x="26" y="36" fill="#BE185D" font-size="11" font-weight="900">손바닥 힘껏 밀고 물구나무! 🙃</text>
+                    </svg>`,
+                jump: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <path d="M56 106 L110 92 L166 104" fill="none" stroke="#EC4899" stroke-width="8.5" stroke-linecap="round"/>
+                        <rect x="100" y="60" width="20" height="34" rx="9" fill="#F43F5E"/>
+                        <path d="M100 66 L76 48 M120 66 L144 48" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(110, 42)}
+                        <text x="54" y="142" fill="#BE185D" font-size="11" font-weight="900">하늘 높이 사뿐히 점프! ⭐</text>
+                    </svg>`,
+                apparatus: `
+                    <svg viewBox="0 0 220 192" class="w-full h-full">
+                        ${floor}
+                        <line x1="104" y1="106" x2="104" y2="154" stroke="#EC4899" stroke-width="7" stroke-linecap="round"/>
+                        <line x1="114" y1="106" x2="114" y2="154" stroke="#EC4899" stroke-width="7" stroke-linecap="round"/>
+                        <rect x="99" y="72" width="20" height="36" rx="9" fill="#F43F5E"/>
+                        <path d="M100 78 L78 66 M119 78 L146 62" stroke="#FCD5B5" stroke-width="5.5" stroke-linecap="round"/>
+                        ${head(109, 54)}
+                        <circle cx="156" cy="48" r="20" fill="none" stroke="#F59E0B" stroke-width="4"/>
+                        <path d="M44 64 Q62 44 76 66 T94 86" fill="none" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/>
+                        <text x="44" y="28" fill="#BE185D" font-size="11" font-weight="900">음악에 맞춰 수구와 하나 되기! 🎀</text>
+                    </svg>`
+            };
+            return illustrations[poseKey] || illustrations.stand;
+        }
+
+        // 1레벨 ~ 50레벨 단계별 트레이닝 + 동작별 그림/쉬운 팁 매핑
+        function getLevelTrainingData(level) {
+            const lv = Math.min(50, Math.max(1, Number(level) || 1));
+
+            const earlyLevels = {
+                1: {
+                    tier: '🌱 Lv.1 리본 새싹 · 기초 입문',
+                    title: 'Lv.1 발끝 포인 & 바른 척추 깨우기',
+                    items: [
+                        { text: '1. 무릎 펴고 앉아 발끝 포인 & 플렉스 15회', pose: 'point', tip: '다리를 앞으로 쭉 펴고 발등이 길어지도록 발끝을 아래로 꾹 눌렀다 당겨주세요!' },
+                        { text: '2. 나비 자세로 양 무릎 바닥 누르기 (15초)', pose: 'butterfly', tip: '두 발바닥을 마주 붙이고 양손으로 발끝을 잡은 뒤, 나비 날개처럼 무릎을 바닥으로 살랑살랑 눌러요!' },
+                        { text: '3. 양팔 머리 위로 뻗어 옆구리 늘리기 (좌·우 15초)', pose: 'sidebend', tip: '한 팔을 머리 위로 길게 뻗어 옆구리가 무지개처럼 쭉 늘어나게 기울여 주세요.' },
+                        { text: '4. 엎드려 스핑크스 자세로 가슴 열기 (15초)', pose: 'cobra', tip: '배를 대고 엎드린 뒤 팔꿈치(또는 손바닥)로 바닥을 짚고 고개를 들어 가슴을 활짝 펴세요!' },
+                        { text: '5. 두 발 모으고 바른 자세로 서서 15초 유지', pose: 'stand', tip: '배에 살짝 힘을 주고 정수리가 천장에 닿을 듯 키가 커지는 느낌으로 예쁘게 서요!' }
+                    ]
+                },
+                2: {
+                    tier: '🌱 Lv.2 리본 새싹 · 고관절 & 균형',
+                    title: 'Lv.2 고관절 런지 & 첫 한 발 서기',
+                    items: [
+                        { text: '1. 런지(기마) 자세로 골반 지긋이 누르기 (좌·우 15초)', pose: 'lunge', tip: '한 발은 앞으로 크게 내딛어 무릎을 굽히고, 뒷다리는 뒤로 길게 뻗어 골반을 아래로 지긋이 눌러주세요.' },
+                        { text: '2. 네발기기 자세 고양이·소 등 스트레칭 10회', pose: 'catcow', tip: '손바닥과 무릎을 바닥에 대고, 고양이처럼 등을 동그랗게 말았다가 허리를 오목하게 펴주세요!' },
+                        { text: '3. 다리 넓게 벌려 앉아 상체 앞으로 숙이기 (15초)', pose: 'split', tip: '양다리를 V자로 넓게 벌려 앉아 무릎이 구부러지지 않게 펴고 손끝을 앞으로 뻗어요.' },
+                        { text: '4. 까치발(르를레베) 들고 제자리 20걸음 걷기', pose: 'stand', tip: '발뒤꿈치를 최대한 높이 들고 발가락 끝으로 사뿐사뿐 우아하게 걸어보세요!' },
+                        { text: '5. 한 발 들어 무릎에 붙이는 파세 균형 잡기 (각 10초)', pose: 'passe', tip: '한쪽 발끝을 반대쪽 무릎 옆에 삼각형 모양으로 붙이고 팔을 옆으로 펴서 흔들리지 않게 버텨요!' }
+                    ]
+                },
+                3: {
+                    tier: '🌱 Lv.3 리본 새싹 · 코어 & 허리 열기',
+                    title: 'Lv.3 코브라 허리 유연성 & 코어 힘기르기',
+                    items: [
+                        { text: '1. 손바닥 짚고 상체 세우는 코브라 자세 (15초)', pose: 'cobra', tip: '손바닥으로 매트를 밀어 상체를 세우고, 어깨가 귀에 닿지 않게 목을 길게 빼주세요.' },
+                        { text: '2. 누워서 무릎 세우고 엉덩이 드는 힙 브릿지 12회', pose: 'bridge', tip: '천장을 보고 누워 무릎을 세운 뒤 엉덩이를 하늘 위로 높게 들어 올렸다 내립니다.' },
+                        { text: '3. 다리 펴고 앉아 손끝으로 발끝 잡기 (15초)', pose: 'point', tip: '두 다리를 앞으로 모으고 등을 길게 펴서 손끝으로 발가락을 쏙 잡아주세요!' },
+                        { text: '4. 팔꿈치 대고 플랭크 자세로 20초 버티기', pose: 'plank', tip: '엉덩이가 너무 올라가거나 처지지 않게 머리부터 발끝까지 미끄럼틀처럼 일직선을 만들어요.' },
+                        { text: '5. 양팔 펴고 한 다리 뒤로 드는 아라베스크 기초 (10초)', pose: 'arabesque', tip: '백조가 날개를 편 것처럼 양팔을 옆으로 뻗고 한 다리를 뒤로 길게 들어 올려요!' }
+                    ]
+                },
+                4: {
+                    tier: '🌱 Lv.4 리본 새싹 · 첫 다리 찢기 도전',
+                    title: 'Lv.4 앞다리 스플릿 & 바구니 자세',
+                    items: [
+                        { text: '1. 양손 바닥 짚고 앞다리 찢기(스플릿) 좌·우 각 15초', pose: 'split', tip: '양손으로 바닥이나 쿠션을 짚고 앞뒤 다리를 천천히 벌려 내려가세요. 숨을 길게 내쉬면 더 잘 내려가요!' },
+                        { text: '2. 엎드려 양손으로 발목 잡는 바구니 자세 (12초)', pose: 'basket', tip: '엎드린 상태에서 무릎을 접어 양손으로 발목을 잡고, 발끝을 머리 쪽으로 당겨 예쁜 바구니를 만들어요!' },
+                        { text: '3. 누워서 한 다리씩 천장으로 쭉 당기기 (좌·우 15초)', pose: 'point', tip: '바닥에 누워 한 다리는 바닥에 붙이고, 다른 다리는 무릎을 펴서 얼굴 쪽으로 부드럽게 당겨요.' },
+                        { text: '4. 손바닥·발바닥 짚고 엉덩이 높이는 산 자세 20초', pose: 'catcow', tip: '손바닥과 발바닥으로 바닥을 밀어 엉덩이가 꼭대기가 되는 세모 산 모양을 만들어 주세요.' },
+                        { text: '5. 까치발(르를레베) 업·다운 발목 탄력 훈련 15회', pose: 'stand', tip: '두 발을 모으고 뒤꿈치를 높이 들었다가 천천히 내리기를 반복해 발목 힘을 길러요!' }
+                    ]
+                },
+                5: {
+                    tier: '🌱 Lv.5 리본 새싹 · 무지개 브릿지 입문',
+                    title: 'Lv.5 무지개 브릿지 & 옆다리 찢기 시작',
+                    items: [
+                        { text: '1. 누워서 손바닥 귀 옆에 짚고 무지개 브릿지 들기 (10초)', pose: 'bridge', tip: '손가락 끝이 어깨 쪽을 향하게 귀 옆 바닥에 짚고, 손과 발로 바닥을 힘껏 밀어 배꼽을 천장으로 들어 올려요!' },
+                        { text: '2. 옆다리 찢기(사이드 스플릿) 팔꿈치 대고 15초 버티기', pose: 'split', tip: '양다리를 양옆으로 넓게 벌리고 앞쪽 바닥에 팔꿈치를 대어 안쪽 허벅지를 시원하게 늘려주세요.' },
+                        { text: '3. 벽에 손 대고 다리 앞으로·옆으로·뒤로 높게 차기 (10회)', pose: 'arabesque', tip: '무릎이 구부러지지 않게 쭉 편 채로 시계추처럼 다리를 경쾌하게 차올립니다.' },
+                        { text: '4. 엎드려 슈퍼맨 자세(양팔·양다리 동시 들기) 15초', pose: 'basket', tip: '하늘을 나는 슈퍼맨처럼 배만 바닥에 대고 양팔과 양다리를 동시에 높게 들어 올려요!' },
+                        { text: '5. 무릎 높이 끌어올리는 리듬 홉 점프 15회', pose: 'jump', tip: '한 발씩 무릎을 배꼽 높이까지 톡톡 차올리며 리듬감 있게 점프해 보세요!' }
+                    ]
+                },
+                6: {
+                    tier: '🌸 Lv.6 유연성 도약 · 물구나무 준비!',
+                    title: 'Lv.6 벽 짚고 물구나무 & 어깨 힘기르기',
+                    items: [
+                        { text: '1. [물구나무 기초] 바닥에 손 짚고 벽에 발 올려 물구나무 15초', pose: 'handstand', tip: '손바닥을 어깨너비로 바닥에 단단히 짚고, 발을 벽에 올려 팔과 어깨로 몸을 튼튼하게 받쳐주세요!' },
+                        { text: '2. 무지개 브릿지 자세에서 한 발씩 천장으로 들기 (좌·우)', pose: 'bridge', tip: '브릿지 자세를 만든 뒤 한쪽 다리만 무릎을 펴서 하늘 위로 쭉 뻗어보세요.' },
+                        { text: '3. 앞다리 찢기 자세에서 양손 허리 짚고 상체 세우기 (20초)', pose: 'split', tip: '다리 찢기 상태에서 허리를 꼿꼿이 세우고 가슴을 펴면 더욱 우아한 자세가 됩니다!' },
+                        { text: '4. 누워서 V자 복근(보트 자세) 15초 버티기', pose: 'plank', tip: '엉덩이로 중심을 잡고 상체와 다리를 V자 모양으로 들어 올려 배에 힘을 길러요.' },
+                        { text: '5. 한 발 파세 자세로 까치발 들고 균형 잡기 (각 10초)', pose: 'passe', tip: '파세 자세에서 지지하는 발의 뒤꿈치를 들어 올리면 멋진 회전 준비 자세가 됩니다!' }
+                    ]
+                },
+                7: {
+                    tier: '🌸 Lv.7 유연성 도약 · 수구 감각 시작',
+                    title: 'Lv.7 후프·볼 기초 감각 & 옆구리 유연성',
+                    items: [
+                        { text: '1. 벽 대고 물구나무서기(핸드스탠드) 배에 힘주고 20초!', pose: 'handstand', tip: '배꼽을 등 쪽으로 당겨 허리가 꺾이지 않게 일직선으로 물구나무를 서 보세요!' },
+                        { text: '2. 인어공주 자세로 한 팔 넘겨 옆구리 늘리기 (각 15초)', pose: 'sidebend', tip: '다리를 한쪽으로 접어 앉아 반대쪽 팔을 머리 위로 크게 넘겨 옆구리를 늘려줍니다.' },
+                        { text: '3. [후프] 허리 또는 손목으로 후프 돌리기 20회', pose: 'apparatus', tip: '후프가 수평을 유지하도록 일정한 리듬으로 부드럽게 돌려보세요!' },
+                        { text: '4. [볼] 공을 두 손으로 바운스하고 우아하게 받기 15회', pose: 'apparatus', tip: '공을 바닥에 튕길 때 손바닥 전체로 부드럽게 눌러주고 손끝으로 감싸 받아요.' },
+                        { text: '5. 옆으로 누워 한 다리 머리 쪽으로 높이 들기 (각 10회)', pose: 'split', tip: '옆으로 반듯하게 누워 위쪽 다리를 귀 옆까지 높게 들어 올렸다 내립니다.' }
+                    ]
+                },
+                8: {
+                    tier: '🌸 Lv.8 유연성 도약 · 역동적 점프 & 턴',
+                    title: 'Lv.8 물구나무 다리 찢기 & 캣 점프',
+                    items: [
+                        { text: '1. 벽 대고 물구나무 상태에서 다리 앞뒤로 크게 찢기 (10초)', pose: 'handstand', tip: '물구나무 상태에서 한 발은 벽에 대고 다른 발을 앞으로 크게 벌려 공중 스플릿을 만들어요!' },
+                        { text: '2. 선 자세에서 천천히 뒤로 넘어가 브릿지 만들기 3회', pose: 'bridge', tip: '두 발을 어깨너비로 벌리고 양팔을 귀 옆에 붙인 채 천장을 보며 천천히 뒤로 넘어가 손바닥을 짚어요!' },
+                        { text: '3. 무릎을 번갈아 높이 차올리는 캣 점프 12회', pose: 'jump', tip: '고양이가 사뿐히 뛰어오르듯 한 무릎씩 높이 차올리며 공중에서 가볍게 점프해요!' },
+                        { text: '4. 한 발 파세 자세에서 반 바퀴(180도) 턴 회전 10회', pose: 'passe', tip: '정면의 한 점을 바라보다가 고개를 빠르게 돌리며 까치발로 반 바퀴 빙그르르 돌아보세요!' },
+                        { text: '5. 옆다리 찢기(사이드 스플릿) 25초 버티기', pose: 'split', tip: '무릎과 발끝이 천장을 향하도록 바르게 펴고 25초 동안 호흡하며 버텨요.' }
+                    ]
+                },
+                9: {
+                    tier: '🌸 Lv.9 유연성 도약 · 아라베스크 & 리본',
+                    title: 'Lv.9 90도 아라베스크 & 리본 나선형 그리기',
+                    items: [
+                        { text: '1. 팔꿈치 대고 물구나무(엘보 스탠드) 벽 대고 20초 버티기', pose: 'handstand', tip: '양 팔꿈치와 손바닥으로 삼각형을 만들어 바닥을 단단히 밀고 다리를 천장으로 뻗어요!' },
+                        { text: '2. 아라베스크 90도 다리 뒤로 들고 양팔 펴기 (각 15초)', pose: 'arabesque', tip: '뒷다리를 골반 높이(90도)까지 들어 올리고 가슴을 활짝 펴서 균형을 잡아요.' },
+                        { text: '3. [리본] 손목 스냅으로 공중에 예쁜 나선형 15초 그리기', pose: 'apparatus', tip: '팔 전체를 휘두르지 않고 손목으로 작은 동그라미를 빠르게 그려 용수철 모양을 만들어요!' },
+                        { text: '4. 앞다리 찢기 후 상체 뒤로 젖혀 발끝 가까이 닿기 (15초)', pose: 'basket', tip: '스플릿 자세에서 양팔을 뒤로 넘겨 가슴을 하늘로 열면 더욱 아름다운 아치가 됩니다.' },
+                        { text: '5. 직선 라인을 따라 쉐네(연속 반바퀴 회전) 왕복 4세트', pose: 'passe', tip: '두 발을 모으고 까치발로 촘촘하게 반바퀴씩 연속 회전하며 일직선으로 나아가요!' }
+                    ]
+                },
+                10: {
+                    tier: '👑 Lv.10 주니어 승급 심사 · 종합 루틴',
+                    title: 'Lv.10 물구나무·브릿지·턴 주니어 마스터 심사',
+                    items: [
+                        { text: '1. [물구나무] 벽에서 발 떼고 3초 이상 물구나무 균형 5회', pose: 'handstand', tip: '손가락 끝으로 바닥을 꾹 눌러 중심을 잡으면 벽 없이도 물구나무로 버틸 수 있어요!' },
+                        { text: '2. 브릿지 자세에서 다리 차올려 넘어가는 백 워크오버 3회', pose: 'bridge', tip: '브릿지 자세에서 한 다리를 천장으로 힘차게 차올려 반대쪽 발부터 사뿐히 착지해요!' },
+                        { text: '3. 앞다리·옆다리 3종 스플릿 각 25초씩 흔들림 없이 완성', pose: 'split', tip: '오른발 앞, 왼발 앞, 옆다리 찢기 3가지를 모두 바른 골반 정렬로 완성해 보세요!' },
+                        { text: '4. 파세 피루엣(한 발 회전) 1바퀴 깔끔하게 돌기 8회', pose: 'passe', tip: '배에 힘을 딱 주고 한 바퀴 빙그르르 돈 뒤 흔들림 없이 예쁜 포즈로 멈춰요!' },
+                        { text: '5. 좋아하는 음악 30초 틀고 포즈·점프·턴 미니 무대 발표!', pose: 'apparatus', tip: '강희선 스튜디오의 주인공이 되어 음악에 맞춰 나만의 멋진 작품을 발표해 보세요!' }
+                    ]
+                }
+            };
+
+            if (earlyLevels[lv]) {
+                return { level: lv, ...earlyLevels[lv] };
+            }
+
+            // Lv.11 ~ Lv.50
+            const acrobaticPool = [
+                { text: `[물구나무] 벽에서 발 떼고 코어 힘으로 물구나무서기 ${10 + (lv % 15)}초 버티기`, pose: 'handstand', tip: '손가락 끝으로 매트를 꽉 잡고 배에 힘을 주면 흔들림 없이 길게 버틸 수 있어요!' },
+                { text: `[물구나무 스플릿] 물구나무 상태에서 공중 다리 180도 찢기 좌·우 각 ${5 + (lv % 6)}회`, pose: 'handstand', tip: '어깨로 바닥을 강하게 밀어 올린 상태에서 두 다리를 앞뒤로 시원하게 찢어주세요.' },
+                { text: `[엘보 스탠드] 팔꿈치로 바닥 지탱하며 물구나무 균형 잡기 ${15 + (lv % 15)}초`, pose: 'handstand', tip: '팔꿈치가 벌어지지 않게 어깨너비를 유지하며 다리를 천장으로 길게 뻗어요.' },
+                { text: `[브릿지 킥오버] 무지개 브릿지에서 한 다리 힘차게 차올려 넘어가기 ${4 + (lv % 5)}회`, pose: 'bridge', tip: '시선은 두 손 사이 바닥을 끝까지 바라보며 다리를 크게 뻗어 넘어가세요!' },
+                { text: `[옆돌기·카트휠] 팔과 다리 쭉 펴고 일직선으로 우아하게 옆돌기 좌·우 각 ${5 + (lv % 5)}회`, pose: 'handstand', tip: '손-손-발-발 순서로 리듬감 있게 일직선 라인 위를 지나가 보세요!' }
+            ];
+            const flexibilityPool = [
+                { text: `[오버스플릿] 쿠션·매트 위에 앞발 올리고 앞다리 찢기 좌·우 각 ${20 + (lv % 15)}초`, pose: 'split', tip: '골반이 비뚤어지지 않게 정면을 바라보며 깊고 편안하게 호흡하세요.' },
+                { text: `[사이드 스플릿] 양다리 일직선 옆다리 찢기 후 상체 숙이기 (${25 + (lv % 15)}초)`, pose: 'split', tip: '발끝과 무릎이 천장을 향하게 유지하며 배부터 바닥에 가까이 내려갑니다.' },
+                { text: `[백 스케일(비엘만)] 손으로 뒤발목 잡아 머리 위로 당기기 좌·우 각 ${10 + (lv % 8)}초`, pose: 'basket', tip: '지지하는 다리의 무릎을 단단히 펴고 가슴을 활짝 열어 균형을 잡아요!' },
+                { text: `[펜셰(Penché)] 한 발로 서서 상체 숙이고 반대 다리 180도 세우기 (${12 + (lv % 10)}초)`, pose: 'arabesque', tip: '시소처럼 상체가 내려가는 만큼 뒷다리를 하늘 위로 높게 끌어올려 주세요.' }
+            ];
+            const jumpTurnPool = [
+                { text: `[피루엣 회전] 파세 자세로 연속 ${lv >= 35 ? '2바퀴' : '1.5바퀴'} 회전 ${6 + (lv % 6)}회`, pose: 'passe', tip: '머리 회전(스팟)을 빠르게 하고 어깨가 올라가지 않게 낮춰 회전하세요!' },
+                { text: `[스플릿 점프] 공중에서 두 다리 180도 쫙 펴는 점프 ${8 + (lv % 7)}회`, pose: 'jump', tip: '점프의 가장 높은 순간에 앞뒤 다리를 동시에 쭉 펴고 발끝까지 포인해요!' },
+                { text: `[링 점프] 점프 최고점에서 뒤발끝이 머리 가까이 닿는 링 점프 ${6 + (lv % 6)}회`, pose: 'jump', tip: '가슴을 활짝 젖히고 뒷무릎을 접어 발끝과 머리가 만나듯 동그란 원을 그려요.' },
+                { text: `[쉐네 & 쏘떼 연결] 빠른 쉐네 회전 4회 후 높이 도약하는 점프 ${5 + (lv % 5)}세트`, pose: 'jump', tip: '회전 에너지를 그대로 이어받아 가볍고 높게 뛰어올라 보세요!' }
+            ];
+            const apparatusPool = [
+                { text: `[후프 트릭] 후프 높이 던진 뒤 바닥에서 앞구르기하고 받아내기 ${5 + (lv % 6)}회`, pose: 'apparatus', tip: '후프를 수직으로 높게 던진 뒤 시선으로 위치를 확인하며 부드럽게 구르기 후 잡아요!' },
+                { text: `[볼 롤링] 양팔에서 등·목 뒤를 지나 반대 손끝까지 공 굴리기 ${8 + (lv % 7)}회`, pose: 'apparatus', tip: '팔과 등을 수평으로 길게 펴서 공이 멈추지 않고 물 흐르듯 굴러가게 해요.' },
+                { text: `[곤봉 풍차] 양손 곤봉 엇박자 풍차 돌리기 + 공중 회전 캐치 ${10 + (lv % 10)}회`, pose: 'apparatus', tip: '손목 스냅으로 일정한 박자를 유지하며 곤봉의 중심부를 부드럽게 잡아주세요.' },
+                { text: `[리본 점프 통과] 리본으로 큰 원을 그리며 그 안을 점프로 통과하기 ${5 + (lv % 5)}회`, pose: 'apparatus', tip: '리본이 바닥에 닿지 않게 큰 원을 그린 순간 사뿐히 통과해 보세요!' }
+            ];
+            const artistryPool = [
+                { text: `[무대 표현력] 클래식·탱고 음악 45초에 맞춰 표정과 손끝 연기 완주`, pose: 'stand', tip: '손가락 끝마디까지 감정을 담아 무대 위 주인공처럼 표현해 보세요!' },
+                { text: `[연결 루틴] 물구나무 → 브릿지 일어남 → 턴 → 수구 포즈까지 3회 연결`, pose: 'bridge', tip: '동작과 동작 사이가 끊기지 않도록 부드러운 호흡으로 연결해 봅니다.' },
+                { text: `[실전 작품 리허설] 발표회·대회 작품 하이라이트 1분 무실수 클리어!`, pose: 'apparatus', tip: '처음부터 끝까지 환한 미소를 잃지 않고 당당하게 마무리해 보아요!' }
+            ];
+
+            let tier = '💫 중급 아크로바틱 & 회전';
+            if (lv >= 25 && lv < 38) tier = '🎀 4대 수구 & 공중 도약';
+            else if (lv >= 38) tier = '👑 국가대표 리본스타 마스터';
+
+            const focusThemes = [
+                '물구나무 밸런스 & 오버스플릿 심화',
+                '브릿지 킥오버 & 다회전 피루엣',
+                '공중 링 점프 & 수구 롤링 테크닉',
+                '펜셰 180도 밸런스 & 옆돌기 연결',
+                '아티스틱 연결 루틴 & 무대 표현'
+            ];
+
+            const selected = [
+                acrobaticPool[(lv * 3) % acrobaticPool.length],
+                flexibilityPool[(lv * 2 + 1) % flexibilityPool.length],
+                jumpTurnPool[(lv * 4 + 2) % jumpTurnPool.length],
+                apparatusPool[(lv * 3 + 2) % apparatusPool.length],
+                artistryPool[lv % artistryPool.length]
+            ];
+
+            return {
+                level: lv,
+                tier,
+                title: `Lv.${lv} ${focusThemes[(lv - 11) % focusThemes.length]}`,
+                items: selected.map((item, i) => ({
+                    text: `${i + 1}. ${item.text}`,
+                    pose: item.pose,
+                    tip: item.tip
+                }))
+            };
+        }
+
+        const PRAISE_MESSAGES = [
+            '오늘도 땀 흘리며 연습한 모습이 정말 대견해요! 강희선 선생님이 크게 박수쳐 주십니다! 👏✨',
+            '우와, 정말 멋진 노력이에요! 하루하루 성장하는 모습에 강희선 선생님이 너무 기뻐하십니다! 💖',
+            '꾸준히 연습하는 우리 리듬체조 요정이 최고예요! 강희선 선생님이 온 마음으로 응원합니다! 🌟'
+        ];
+
+        // 마음이 편안해지는 우아한 오르골 & 피아노 힐링 BGM 엔진
+        window.PianoOnly = {
+            enabled: true,
+            ctx: null,
+            bgmTimer: null,
+            stepIndex: 0,
+            isPlayingBgm: false,
+            melodySeq: [
+                { f: 349.23, d: 1.4, g: 0.055 }, { f: 440.00, d: 1.2, g: 0.050 }, { f: 523.25, d: 1.2, g: 0.055 }, { f: 659.25, d: 1.6, g: 0.060 },
+                { f: 587.33, d: 1.2, g: 0.055 }, { f: 523.25, d: 1.2, g: 0.050 }, { f: 440.00, d: 1.4, g: 0.055 }, { f: 392.00, d: 1.6, g: 0.050 },
+                { f: 293.66, d: 1.4, g: 0.055 }, { f: 349.23, d: 1.2, g: 0.050 }, { f: 440.00, d: 1.2, g: 0.055 }, { f: 523.25, d: 1.6, g: 0.060 },
+                { f: 466.16, d: 1.3, g: 0.055 }, { f: 440.00, d: 1.2, g: 0.050 }, { f: 392.00, d: 1.4, g: 0.055 }, { f: 329.63, d: 1.8, g: 0.050 },
+                { f: 523.25, d: 1.3, g: 0.055 }, { f: 659.25, d: 1.2, g: 0.055 }, { f: 783.99, d: 1.4, g: 0.058 }, { f: 659.25, d: 1.5, g: 0.050 },
+                { f: 587.33, d: 1.3, g: 0.055 }, { f: 523.25, d: 1.2, g: 0.050 }, { f: 440.00, d: 1.5, g: 0.055 }, { f: 349.23, d: 1.8, g: 0.052 }
+            ],
+            init() {
+                this.updateBtn();
+                const unlockAndStart = () => {
+                    this.ensureCtx();
+                    if (this.enabled && !this.isPlayingBgm) {
+                        this.startBgm();
+                    }
+                    if (this.ctx && this.ctx.state === 'running') {
+                        document.removeEventListener('pointerdown', unlockAndStart);
+                        document.removeEventListener('touchstart', unlockAndStart);
+                        document.removeEventListener('click', unlockAndStart);
+                    }
+                };
+                document.addEventListener('pointerdown', unlockAndStart, { passive: true });
+                document.addEventListener('touchstart', unlockAndStart, { passive: true });
+                document.addEventListener('click', unlockAndStart, { passive: true });
+            },
+            ensureCtx() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            },
+            playWarmTone(freq, delay = 0, duration = 1.4, gainVal = 0.06) {
+                if (!this.enabled) return;
+                this.ensureCtx();
+                if (!this.ctx || this.ctx.state !== 'running') return;
+                const now = this.ctx.currentTime + delay;
+
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(freq, now);
+
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(freq * 2, now);
+
+                const subGain = this.ctx.createGain();
+                subGain.gain.setValueAtTime(0.18, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(gainVal, now + 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+                osc1.connect(gain);
+                osc2.connect(subGain);
+                subGain.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration + 0.08);
+                osc2.stop(now + duration + 0.08);
+            },
+            startBgm() {
+                if (!this.enabled) return;
+                this.ensureCtx();
+                if (this.isPlayingBgm) return;
+                this.isPlayingBgm = true;
+
+                const playNextStep = () => {
+                    if (!this.enabled) {
+                        this.isPlayingBgm = false;
+                        return;
+                    }
+                    const note = this.melodySeq[this.stepIndex % this.melodySeq.length];
+                    this.playWarmTone(note.f, 0, note.d * 1.45, note.g);
+                    if (this.stepIndex % 4 === 0) {
+                        this.playWarmTone(note.f * 0.5, 0, 2.4, 0.04);
+                    }
+                    this.stepIndex++;
+                    this.bgmTimer = setTimeout(playNextStep, 680);
+                };
+                playNextStep();
+            },
+            stopBgm() {
+                this.isPlayingBgm = false;
+                if (this.bgmTimer) {
+                    clearTimeout(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            },
+            playSoftChime() {
+                this.playWarmTone(523.25, 0, 0.8, 0.07);
+                this.playWarmTone(659.25, 0.09, 0.9, 0.07);
+            },
+            playPraiseChime() {
+                this.playWarmTone(523.25, 0.00, 1.1, 0.11);
+                this.playWarmTone(659.25, 0.11, 1.1, 0.11);
+                this.playWarmTone(783.99, 0.22, 1.2, 0.11);
+                this.playWarmTone(1046.50, 0.34, 1.6, 0.13);
+                this.playWarmTone(1318.51, 0.48, 1.8, 0.10);
+            },
+            toggle() {
+                this.enabled = !this.enabled;
+                this.updateBtn();
+                if (this.enabled) {
+                    this.ensureCtx();
+                    this.startBgm();
+                    this.playSoftChime();
+                    showToast('마음이 편안해지는 힐링 음악이 켜졌어요', '🎵');
+                } else {
+                    this.stopBgm();
+                    showToast('배경 음악이 꺼졌어요', '🔇');
+                }
+            },
+            updateBtn() {
+                const txt = document.getElementById('pianoToggleText');
+                const icon = document.getElementById('pianoToggleIcon');
+                if (txt) txt.textContent = this.enabled ? '힐링 BGM ON' : '힐링 BGM OFF';
+                if (icon) icon.textContent = this.enabled ? '🎵' : '🔇';
+            }
+        };
+
+        let toastTimer = null;
+        function showToast(text, icon = '✨') {
+            const box = document.getElementById('toastBox');
+            const tIcon = document.getElementById('toastIcon');
+            const tText = document.getElementById('toastText');
+            if (!box || !tText) return;
+            if (tIcon) tIcon.textContent = icon;
+            tText.textContent = text;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+        }
+
+        window.switchTab = (tabName) => {
+            ['studio', 'class', 'practice', 'sns'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+                if (nav) {
+                    nav.className = t === tabName
+                        ? 'cute-bounce flex-1 py-1.5 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex flex-col items-center gap-0.5 text-amber-200'
+                        : 'cute-bounce flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-slate-400';
+                }
+            });
+            window.PianoOnly.playSoftChime();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // ================= 나의 SNS 자랑하기 (무료 회원 등록 & 인스타·틱톡 연동) =================
+        function extractInstagramEmbedUrl(rawUrl) {
+            if (!rawUrl) return '';
+            const m = String(rawUrl).trim().match(/instagram\.com\/(p|reel|reels|tv)\/([a-zA-Z0-9_-]+)/);
+            if (m && m[1] && m[2]) {
+                const type = m[1] === 'reels' ? 'reel' : m[1];
+                return `https://www.instagram.com/${type}/${m[2]}/embed`;
+            }
+            return '';
+        }
+
+        function extractInstagramHandle(rawUrl) {
+            if (!rawUrl) return '';
+            const clean = String(rawUrl).trim().replace(/^@/, '');
+            if (!clean.includes('/')) return '@' + clean;
+            const m = clean.match(/instagram\.com\/([a-zA-Z0-9._]+)/);
+            if (m && m[1] && !['p', 'reel', 'reels', 'tv', 'explore'].includes(m[1])) {
+                return '@' + m[1];
+            }
+            return '인스타그램 채널';
+        }
+
+        function extractTiktokHandle(rawUrl) {
+            if (!rawUrl) return '';
+            const clean = String(rawUrl).trim();
+            const m = clean.match(/tiktok\.com\/(@[a-zA-Z0-9._]+)/);
+            if (m && m[1]) return m[1];
+            return '틱톡 채널';
+        }
+
+        window.openSnsRegisterModal = () => {
+            document.getElementById('snsMemberNameInput').value = state.studentName || '';
+            document.getElementById('snsMemberGreetingInput').value = '';
+            document.getElementById('snsInstaUrlInput').value = '';
+            document.getElementById('snsTiktokUrlInput').value = '';
+            document.getElementById('snsRegisterModal')?.classList.remove('hidden');
+        };
+        window.closeSnsRegisterModal = () => document.getElementById('snsRegisterModal')?.classList.add('hidden');
+
+        window.saveSnsMemberCard = () => {
+            const name = (document.getElementById('snsMemberNameInput')?.value || '').trim();
+            const greeting = (document.getElementById('snsMemberGreetingInput')?.value || '').trim();
+            let insta = (document.getElementById('snsInstaUrlInput')?.value || '').trim();
+            let tiktok = (document.getElementById('snsTiktokUrlInput')?.value || '').trim();
+
+            if (!name) { showToast('이름 또는 닉네임을 입력해 주세요!', '⚠️'); return; }
+            if (!greeting) { showToast('가입 인사말을 적어 주세요!', '💌'); return; }
+            if (!insta && !tiktok) { showToast('인스타그램 또는 틱톡 주소를 하나 이상 입력해 주세요!', '📸'); return; }
+
+            if (insta && !insta.startsWith('http')) {
+                insta = insta.startsWith('@')
+                    ? `https://www.instagram.com/${insta.slice(1)}`
+                    : (insta.includes('instagram.com') ? `https://${insta}` : `https://www.instagram.com/${insta}`);
+            }
+            if (tiktok && !tiktok.startsWith('http')) {
+                tiktok = tiktok.startsWith('@')
+                    ? `https://www.tiktok.com/${tiktok}`
+                    : (tiktok.includes('tiktok.com') ? `https://${tiktok}` : `https://www.tiktok.com/@${tiktok}`);
+            }
+
+            if (!state.studentName) {
+                state.studentName = name;
+                setSavedData('rg_student_name', name);
+                renderMyPractice();
+            }
+
+            const today = new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+            state.snsMembers.unshift({
+                id: Date.now(),
+                name,
+                greeting,
+                instagram: insta,
+                tiktok: tiktok,
+                likes: 1,
+                date: today,
+                approved: !!state.isCoachMode
+            });
+            setSavedData('rg_sns_members', state.snsMembers);
+            renderSnsMembers();
+            closeSnsRegisterModal();
+            window.PianoOnly.playPraiseChime();
+            if (state.isCoachMode) {
+                showToast(`${name}님의 SNS 카드가 바로 공개 등록되었어요!`, '📸');
+            } else {
+                showToast('등록 완료! 강희선 선생님의 승인 후 모두에게 공개됩니다 🔒', '🛡️');
+            }
+        };
+
+        window.approveSnsMember = (id) => {
+            ensureCoachPermission(() => {
+                const item = state.snsMembers.find(m => m.id === id);
+                if (!item) return;
+                item.approved = true;
+                setSavedData('rg_sns_members', state.snsMembers);
+                renderSnsMembers();
+                window.PianoOnly.playSoftChime();
+                showToast(`${item.name}님의 SNS 카드가 승인되어 공개되었어요!`, '✅');
+            });
+        };
+
+        function renderSnsMembers() {
+            const list = document.getElementById('snsMemberList');
+            if (!list) return;
+            const filtered = state.snsMembers.filter(m => {
+                // 승인되지 않은 글은 관리자(ADMIN ON)에게만 보임
+                const isApproved = m.approved !== false;
+                if (!isApproved && !state.isCoachMode) return false;
+                if (state.snsFilter === 'instagram') return !!m.instagram;
+                if (state.snsFilter === 'tiktok') return !!m.tiktok;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="p-6 rounded-2xl bg-[#160F30] border border-white/10 text-center text-xs text-slate-400">아직 공개 승인된 멤버가 없어요. 첫 번째로 나의 SNS를 등록해 보세요! ✨</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(m => {
+                const isApproved = m.approved !== false;
+                const igEmbed = extractInstagramEmbedUrl(m.instagram);
+                const igHandle = extractInstagramHandle(m.instagram);
+                const ttHandle = extractTiktokHandle(m.tiktok);
+
+                return `
+                    <article class="rounded-[26px] p-4 bg-[#160F30] border ${isApproved ? 'border-amber-300/20' : 'border-rose-400/60'} shadow-lg space-y-2.5">
+                        ${!isApproved ? `
+                            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50">
+                                <span class="text-[10px] font-black text-rose-200">🔒 승인 대기 중 (선생님에게만 보임)</span>
+                                <button type="button" onclick="approveSnsMember(${m.id})" class="cute-bounce px-2.5 py-1 rounded-full gold-foil text-[#0B0719] text-[10px] font-black">✅ 승인(공개)</button>
+                            </div>
+                        ` : ''}
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-9 h-9 rounded-full gold-foil text-[#0B0719] font-black text-xs flex items-center justify-center shrink-0">
+                                    👑
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="text-xs font-black text-white truncate">${m.name}</h3>
+                                    <span class="text-[10px] text-amber-200/75">${m.date || '무료 회원'}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="likeSnsMember(${m.id})" class="cute-bounce px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-[10px] font-black text-rose-200">
+                                    💖 ${m.likes || 0}
+                                </button>
+                                ${state.isCoachMode ? `
+                                    <button type="button" onclick="deleteSnsMember(${m.id})" class="px-2 py-1 rounded-full bg-white/10 border border-rose-400/50 text-[10px] font-bold text-rose-300">삭제</button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-200 leading-relaxed bg-black/30 p-3 rounded-2xl border border-white/5">
+                            ${m.greeting}
+                        </p>
+
+                        ${igEmbed ? `
+                            <div class="rounded-2xl overflow-hidden border border-pink-400/30 bg-white">
+                                <iframe src="${igEmbed}" class="w-full h-[360px] border-0" scrolling="no" allowtransparency="true"></iframe>
+                            </div>
+                        ` : ''}
+
+                        <div class="flex flex-col gap-1.5 pt-0.5">
+                            ${m.instagram ? `
+                                <a href="${m.instagram}" target="_blank" rel="noopener noreferrer" class="cute-bounce w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white text-xs font-black flex items-center justify-between shadow">
+                                    <span>📸 인스타그램 보러가기 (${igHandle})</span>
+                                    <span>↗</span>
+                                </a>
+                            ` : ''}
+                            ${m.tiktok ? `
+                                <a href="${m.tiktok}" target="_blank" rel="noopener noreferrer" class="cute-bounce w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0891B2] border border-cyan-400/40 text-cyan-100 text-xs font-black flex items-center justify-between shadow">
+                                    <span>🎵 틱톡(TikTok) 보러가기 (${ttHandle})</span>
+                                    <span>↗</span>
+                                </a>
+                            ` : ''}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        window.filterFeed = (cat, btnEl) => {
+            state.currentFilter = cat;
+            document.querySelectorAll('.feed-filter-btn').forEach(b => {
+                b.className = 'feed-filter-btn px-3 py-1.5 rounded-full bg-white/10 text-slate-200 text-[11px] font-bold';
+            });
+            if (btnEl) btnEl.className = 'feed-filter-btn px-3 py-1.5 rounded-full gold-foil text-[#0B0719] text-[11px] font-black';
+            renderFeed();
+        };
+
+        window.openPostModal = () => {
+            ensureCoachPermission(() => {
+                document.getElementById('postTitleInput').value = '';
+                document.getElementById('postYoutubeInput').value = '';
+                document.getElementById('postDescInput').value = '';
+                document.getElementById('postModal')?.classList.remove('hidden');
+            });
+        };
+        window.closePostModal = () => document.getElementById('postModal')?.classList.add('hidden');
+        window.saveNewPost = () => {
+            const category = document.getElementById('postCategoryInput').value;
+            const title = document.getElementById('postTitleInput').value.trim();
+            const youtube = document.getElementById('postYoutubeInput').value.trim();
+            const desc = document.getElementById('postDescInput').value.trim();
+            if (!title) { showToast('레슨 제목을 입력해 주세요!', '⚠️'); return; }
+            const today = new Date().toLocaleDateString('ko-KR');
+            state.posts.unshift({ id: Date.now(), category, title, youtube, desc, date: today });
+            setSavedData('rg_posts', state.posts);
+            renderFeed();
+            closePostModal();
+            showToast('새 클래스 게시물이 등록되었어요!', '🎬');
+        };
+
+        // 연습실 스트레칭 & 동작 그림 가이드 팝업
+        function getLevelRewardInfo(lv) {
+            return state.levelRewards[String(lv)] || {};
+        }
+
+        function updateLevelRewardBanner() {
+            const lv = state.currentLevel;
+            const info = getLevelRewardInfo(lv);
+            const hasCustomVideo = !!state.levelVideoObjectUrls[String(lv)];
+            const hasCustomYt = !!extractYoutubeEmbedUrl(info.youtube);
+            const hasCustomMsg = !!(info.message && info.message.trim());
+
+            const statusEl = document.getElementById('levelCustomRewardStatus');
+            const btnEl = document.getElementById('openLevelRewardBtn');
+            if (btnEl) btnEl.textContent = `🎬 Lv.${lv} 전용 영상·멘트`;
+            if (statusEl) {
+                if (hasCustomVideo) {
+                    statusEl.textContent = `🎥 Lv.${lv} 전용 폰 동영상 + 축하 말씀 설정됨!`;
+                } else if (hasCustomYt) {
+                    statusEl.textContent = `▶️ Lv.${lv} 전용 유튜브 칭찬 영상 설정됨!`;
+                } else if (hasCustomMsg) {
+                    statusEl.textContent = `💌 Lv.${lv} 전용 선생님 축하 말씀 설정됨!`;
+                } else {
+                    statusEl.textContent = `✨ Lv.${lv} 클리어 시 기본 칭찬 영상 재생 (개별 설정 가능)`;
+                }
+            }
+        }
+
+        function renderStretchChecklist() {
+            const container = document.getElementById('stretchChecklist');
+            const progressTxt = document.getElementById('stretchProgressText');
+            const levelBadge = document.getElementById('trainingLevelBadge');
+            const tierBadge = document.getElementById('trainingTierBadge');
+            const levelTitle = document.getElementById('trainingLevelTitle');
+            const progressBar = document.getElementById('levelProgressBar');
+            if (!container) return;
+
+            const levelData = getLevelTrainingData(state.currentLevel);
+            if (levelBadge) levelBadge.textContent = `Lv.${levelData.level}`;
+            if (tierBadge) {
+                tierBadge.textContent = levelData.tier;
+                tierBadge.onclick = state.isCoachMode ? () => editLevelMeta(levelData.level, 'tier', '레벨 등급 배지 수정') : null;
+                tierBadge.className = `text-[11px] font-extrabold text-amber-200 ${state.isCoachMode ? 'underline decoration-dashed cursor-pointer' : ''}`;
+            }
+            if (levelTitle) {
+                levelTitle.textContent = levelData.title;
+                levelTitle.onclick = state.isCoachMode ? () => editLevelMeta(levelData.level, 'title', `Lv.${levelData.level} 제목 수정`) : null;
+                levelTitle.className = `text-xs font-black text-white mt-1 ${state.isCoachMode ? 'underline decoration-dashed cursor-pointer' : ''}`;
+            }
+            if (progressBar) progressBar.style.width = `${Math.round((levelData.level / 50) * 100)}%`;
+
+            updateLevelRewardBanner();
+
+            const doneCount = state.stretches.filter(Boolean).length;
+            if (progressTxt) progressTxt.textContent = `${doneCount} / ${levelData.items.length} 완료`;
+
+            container.innerHTML = levelData.items.map((itemObj, idx) => {
+                const checked = !!state.stretches[idx];
+                return `
+                    <div class="w-full p-2.5 rounded-2xl border ${checked ? 'bg-amber-400/20 border-amber-300/50 text-amber-100' : 'bg-black/30 border-white/10 text-slate-200'} flex items-center justify-between gap-2">
+                        <button type="button" onclick="toggleStretch(${idx})" class="cute-bounce flex-1 flex items-center gap-2.5 text-left text-xs font-bold min-w-0">
+                            <span class="w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[11px] ${checked ? 'gold-foil text-[#0B0719] font-black' : 'border border-white/30'}">${checked ? '✓' : ''}</span>
+                            <span class="${checked ? 'line-through opacity-85' : ''} leading-snug">${itemObj.text}</span>
+                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${state.isCoachMode ? `
+                                <button type="button" onclick="editLevelPoseItem(${levelData.level}, ${idx})" class="cute-bounce px-2 py-1.5 rounded-xl bg-white/15 border border-amber-300/60 text-[10px] font-black text-amber-200">
+                                    ✏️
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="openPoseGuideModal(${idx})" class="cute-bounce px-2.5 py-1.5 rounded-xl bg-amber-300/20 border border-amber-300/45 text-[10px] font-black text-amber-200 flex items-center gap-1">
+                                <span>🎨</span>
+                                <span>그림</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 동작 자세 그림 일러스트 모달 열기/완료
+        window.openPoseGuideModal = (idx) => {
+            const levelData = getLevelTrainingData(state.currentLevel);
+            const itemObj = levelData.items[idx];
+            if (!itemObj) return;
+            state.activePoseIndex = idx;
+
+            const stepBadge = document.getElementById('poseModalStepBadge');
+            const titleEl = document.getElementById('poseModalTitle');
+            const boxEl = document.getElementById('poseIllustrationBox');
+            const tipEl = document.getElementById('poseModalTip');
+            const btnEl = document.getElementById('poseModalCompleteBtn');
+
+            if (stepBadge) stepBadge.textContent = `Lv.${levelData.level} · ${idx + 1}번 자세 가이드`;
+            if (titleEl) titleEl.textContent = itemObj.text;
+            if (boxEl) boxEl.innerHTML = getPoseIllustrationSvg(itemObj.pose);
+            if (tipEl) tipEl.textContent = itemObj.tip;
+
+            const isAlreadyDone = !!state.stretches[idx];
+            if (btnEl) {
+                btnEl.textContent = isAlreadyDone ? '✅ 이미 완료했어요!' : '✅ 따라 했어요! 체크';
+            }
+
+            document.getElementById('poseGuideModal')?.classList.remove('hidden');
+            window.PianoOnly.playSoftChime();
+        };
+
+        window.closePoseGuideModal = () => {
+            document.getElementById('poseGuideModal')?.classList.add('hidden');
+        };
+
+        window.completePoseFromModal = () => {
+            const idx = state.activePoseIndex;
+            closePoseGuideModal();
+            if (!state.stretches[idx]) {
+                toggleStretch(idx);
+            } else {
+                showToast('이미 완료 체크된 동작이에요!', '✨');
+            }
+        };
+
+        window.changeTrainingLevel = (delta) => {
+            const next = state.currentLevel + delta;
+            if (next < 1) { showToast('가장 첫 번째 Lv.1 단계입니다!', '🌱'); return; }
+            if (next > 50) { showToast('최고 단계인 Lv.50 마스터 레벨입니다!', '👑'); return; }
+            state.currentLevel = next;
+            state.stretches = [false, false, false, false, false];
+            setSavedData('rg_current_level', state.currentLevel);
+            setSavedData('rg_stretches', state.stretches);
+            renderStretchChecklist();
+            window.PianoOnly.playSoftChime();
+            showToast(`Lv.${state.currentLevel} 트레이닝으로 이동했어요!`, '✨');
+        };
+
+        window.toggleStretch = (idx) => {
+            state.stretches[idx] = !state.stretches[idx];
+            setSavedData('rg_stretches', state.stretches);
+            renderStretchChecklist();
+            window.PianoOnly.playSoftChime();
+            if (state.stretches.every(Boolean)) {
+                const clearedLv = state.currentLevel;
+                const clearedInfo = getLevelRewardInfo(clearedLv);
+                const who = state.studentName ? `${state.studentName} 친구, ` : '';
+
+                if (clearedLv < 50) {
+                    state.currentLevel = clearedLv + 1;
+                    state.stretches = [false, false, false, false, false];
+                    setSavedData('rg_current_level', state.currentLevel);
+                    setSavedData('rg_stretches', state.stretches);
+                    setTimeout(() => renderStretchChecklist(), 400);
+
+                    const customMsg = (clearedInfo.message || '').trim()
+                        || `${who}Lv.${clearedLv} 트레이닝 5가지를 모두 해냈어요! 다음 단계인 Lv.${state.currentLevel}로 올라간 것을 강희선 선생님이 진심으로 기뻐하며 박수를 보냅니다! 👏💖`;
+                    triggerTeacherPraise(
+                        `🎊 Lv.${clearedLv} 클리어 → Lv.${state.currentLevel} 승급!`,
+                        customMsg,
+                        clearedLv
+                    );
+                } else {
+                    const customMsg = (clearedInfo.message || '').trim()
+                        || `${who}최고 난이도 Lv.50까지 모든 트레이닝을 정복했어요! 강희선 선생님이 자랑스러운 국가대표급 박수를 보냅니다! 👏💖`;
+                    triggerTeacherPraise(
+                        '👑 Lv.50 그랜드 마스터 최종 완성! 🎉',
+                        customMsg,
+                        clearedLv
+                    );
+                }
+            }
+        };
+
+        // 레벨별 전용 보상 설정 모달 동작
+        window.openLevelRewardModal = () => {
+            ensureCoachPermission(() => {
+                const lv = state.currentLevel;
+                const info = getLevelRewardInfo(lv);
+                document.getElementById('levelRewardModalTitle').textContent = `🎬 Lv.${lv} 전용 칭찬 영상 · 말씀`;
+                document.getElementById('levelRewardYoutubeInput').value = info.youtube || '';
+                document.getElementById('levelRewardMessageInput').value = info.message || '';
+                const vStatus = document.getElementById('levelVideoFileStatus');
+                if (vStatus) {
+                    vStatus.textContent = state.levelVideoObjectUrls[String(lv)]
+                        ? `✅ Lv.${lv} 전용 폰 동영상 등록 완료`
+                        : '등록된 전용 폰 영상 없음 (기본 영상 사용)';
+                }
+                document.getElementById('levelRewardModal')?.classList.remove('hidden');
+            });
+        };
+        window.closeLevelRewardModal = () => document.getElementById('levelRewardModal')?.classList.add('hidden');
+
+        window.triggerLevelVideoSelect = () => {
+            showToast('상단 메뉴(≡)에서 [동영상] 또는 [내 파일]을 선택해 주세요!', '🎥');
+            document.getElementById('levelPraiseVideoFileInput')?.click();
+        };
+
+        window.handleLevelPraiseVideoChange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.type && file.type.startsWith('image/')) {
+                showToast('동영상 파일을 선택해 주세요!', '⚠️');
+                e.target.value = '';
+                return;
+            }
+            const lv = state.currentLevel;
+            try {
+                await saveMediaBlob(`praiseVideo_lv_${lv}`, file);
+                if (state.levelVideoObjectUrls[String(lv)]) {
+                    URL.revokeObjectURL(state.levelVideoObjectUrls[String(lv)]);
+                }
+                state.levelVideoObjectUrls[String(lv)] = URL.createObjectURL(file);
+                const prev = state.levelRewards[String(lv)] || {};
+                state.levelRewards[String(lv)] = { ...prev, hasVideoBlob: true };
+                setSavedData('rg_level_rewards', state.levelRewards);
+
+                const vStatus = document.getElementById('levelVideoFileStatus');
+                if (vStatus) vStatus.textContent = `✅ Lv.${lv} 전용 폰 동영상 등록 완료`;
+                updateLevelRewardBanner();
+                showToast(`Lv.${lv} 전용 폰 동영상이 등록되었어요!`, '🎥');
+            } catch (err) {
+                showToast('동영상 저장 중 오류가 발생했어요.', '⚠️');
+            } finally { e.target.value = ''; }
+        };
+
+        window.removeLevelVideoFile = async () => {
+            const lv = state.currentLevel;
+            await deleteMediaBlob(`praiseVideo_lv_${lv}`);
+            if (state.levelVideoObjectUrls[String(lv)]) {
+                URL.revokeObjectURL(state.levelVideoObjectUrls[String(lv)]);
+                delete state.levelVideoObjectUrls[String(lv)];
+            }
+            const prev = state.levelRewards[String(lv)] || {};
+            state.levelRewards[String(lv)] = { ...prev, hasVideoBlob: false };
+            setSavedData('rg_level_rewards', state.levelRewards);
+            const vStatus = document.getElementById('levelVideoFileStatus');
+            if (vStatus) vStatus.textContent = '등록된 전용 폰 영상 없음 (기본 영상 사용)';
+            updateLevelRewardBanner();
+            showToast(`Lv.${lv} 전용 폰 영상이 삭제되었어요.`, '🗑️');
+        };
+
+        window.saveCurrentLevelReward = () => {
+            const lv = state.currentLevel;
+            const yt = document.getElementById('levelRewardYoutubeInput').value.trim();
+            const msg = document.getElementById('levelRewardMessageInput').value.trim();
+            if (yt && !extractYoutubeEmbedUrl(yt)) {
+                showToast('유튜브 주소를 다시 확인해 주세요!', '⚠️');
+                return;
+            }
+            const prev = state.levelRewards[String(lv)] || {};
+            state.levelRewards[String(lv)] = {
+                ...prev,
+                youtube: yt,
+                message: msg
+            };
+            setSavedData('rg_level_rewards', state.levelRewards);
+            updateLevelRewardBanner();
+            closeLevelRewardModal();
+            showToast(`Lv.${lv} 전용 칭찬 설정이 저장되었어요!`, '✨');
+            triggerTeacherPraise(
+                `🎬 Lv.${lv} 전용 칭찬 미리보기!`,
+                msg || `Lv.${lv}을 완주한 친구를 위해 강희선 선생님이 특별히 준비한 축하 응원입니다! 👏💖`,
+                lv
+            );
+        };
+
+        window.resetCurrentLevelReward = async () => {
+            const lv = state.currentLevel;
+            await deleteMediaBlob(`praiseVideo_lv_${lv}`);
+            if (state.levelVideoObjectUrls[String(lv)]) {
+                URL.revokeObjectURL(state.levelVideoObjectUrls[String(lv)]);
+                delete state.levelVideoObjectUrls[String(lv)];
+            }
+            delete state.levelRewards[String(lv)];
+            setSavedData('rg_level_rewards', state.levelRewards);
+            updateLevelRewardBanner();
+            closeLevelRewardModal();
+            showToast(`Lv.${lv} 전용 설정이 초기화되었어요.`, '🔄');
+        };
+
+        // 학생 이름 및 연습 일기
+        window.openStudentNameModal = () => {
+            document.getElementById('studentNameInput').value = state.studentName || '';
+            document.getElementById('studentNameModal')?.classList.remove('hidden');
+        };
+        window.closeStudentNameModal = () => document.getElementById('studentNameModal')?.classList.add('hidden');
+        window.saveStudentName = () => {
+            const name = document.getElementById('studentNameInput').value.trim();
+            state.studentName = name;
+            setSavedData('rg_student_name', name);
+            renderMyPractice();
+            closeStudentNameModal();
+            showToast(name ? `${name} 친구의 연습실이 준비되었어요!` : '기본 이름으로 설정되었어요', '👑');
+        };
+
+        window.savePracticeDiary = () => {
+            const input = document.getElementById('practiceDiaryInput');
+            const text = (input?.value || '').trim();
+            if (!text) { showToast('오늘 연습한 내용을 한 줄이라도 적어주세요!', '📝'); return; }
+            const nowStr = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+            state.diaries.unshift({
+                id: Date.now(),
+                author: state.studentName || '리듬체조 요정',
+                date: nowStr,
+                text
+            });
+            setSavedData('rg_diaries', state.diaries);
+            input.value = '';
+            renderMyPractice();
+            triggerTeacherPraise(null, null, state.currentLevel);
+        };
+
+        function renderMyPractice() {
+            const badge = document.getElementById('studentBadgeTitle');
+            if (badge) {
+                badge.textContent = state.studentName
+                    ? `👑 ${state.studentName} 리듬체조 요정 연습실`
+                    : '👑 리듬체조 요정 연습실';
+            }
+            renderFullBodyPhotoStatus();
+
+            const list = document.getElementById('practiceDiaryList');
+            if (!list) return;
+            if (state.diaries.length === 0) {
+                list.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">아직 작성된 연습 일기가 없어요. 첫 기록을 남기고 선생님의 박수를 받아보세요!</p>`;
+                return;
+            }
+            list.innerHTML = state.diaries.map(d => `
+                <div class="p-3 rounded-2xl bg-black/35 border border-white/10">
+                    <div class="flex items-center justify-between text-[10px] text-amber-200/85 font-bold mb-1">
+                        <span>👑 ${d.author}</span>
+                        <span>${d.date}</span>
+                    </div>
+                    <p class="text-xs text-slate-200 leading-relaxed">${d.text}</p>
+                </div>
+            `).join('');
+        }
+
+        // IndexedDB 다중 동영상 영구 저장
+        function openVideoDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('RibbonStarMediaDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('media')) db.createObjectStore('media');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function saveMediaBlob(key, blob) {
+            const db = await openVideoDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('media', 'readwrite');
+                tx.objectStore('media').put(blob, key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        async function loadMediaBlob(key) {
+            try {
+                const db = await openVideoDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction('media', 'readonly');
+                    const req = tx.objectStore('media').get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) { return null; }
+        }
+        async function deleteMediaBlob(key) {
+            try {
+                const db = await openVideoDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction('media', 'readwrite');
+                    tx.objectStore('media').delete(key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                });
+            } catch (e) {}
+        }
+
+        // 기본 칭찬 전신 사진 / 폰 동영상 / 유튜브 제어
+        function getFullBodyPhotoSrc() {
+            return state.fullBodyPraisePhoto || window.KANG_KOREA_FULLBODY_PHOTO;
+        }
+        function extractYoutubeEmbedUrl(rawUrl) {
+            if (!rawUrl) return '';
+            const str = String(rawUrl).trim();
+            const m = str.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([a-zA-Z0-9_-]{11})/);
+            return (m && m[1]) ? `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0` : '';
+        }
+
+        window.openPraiseYoutubeModal = () => {
+            ensureCoachPermission(() => {
+                document.getElementById('praiseYoutubeInput').value = state.praiseYoutubeUrl || '';
+                document.getElementById('praiseYoutubeModal')?.classList.remove('hidden');
+            });
+        };
+        window.closePraiseYoutubeModal = () => document.getElementById('praiseYoutubeModal')?.classList.add('hidden');
+        window.clearPraiseYoutubeUrl = () => {
+            state.praiseYoutubeUrl = '';
+            setSavedData('rg_praise_youtube', '');
+            renderFullBodyPhotoStatus();
+            closePraiseYoutubeModal();
+            showToast('기본 유튜브 칭찬 영상 연결이 해제되었어요.', 'ℹ️');
+        };
+        window.savePraiseYoutubeFromModal = () => {
+            const trimmed = (document.getElementById('praiseYoutubeInput')?.value || '').trim();
+            if (!trimmed) { clearPraiseYoutubeUrl(); return; }
+            if (!extractYoutubeEmbedUrl(trimmed)) { showToast('유튜브 주소를 다시 확인해 주세요!', '⚠️'); return; }
+            state.praiseYoutubeUrl = trimmed;
+            setSavedData('rg_praise_youtube', trimmed);
+            renderFullBodyPhotoStatus();
+            closePraiseYoutubeModal();
+            showToast('기본 유튜브 칭찬 영상이 연결되었어요!', '▶️');
+            triggerTeacherPraise('기본 유튜브 칭찬 영상 등록 완료! ▶️', '이제 아이들이 연습 일기를 쓸 때마다 선생님의 기본 유튜브 칭찬 영상이 재생됩니다! 💖');
+        };
+
+        window.triggerPraiseVideoUpload = () => {
+            ensureCoachPermission(() => {
+                showToast('상단 메뉴(≡)에서 [동영상] 또는 [내 파일]을 선택해 주세요!', '🎥');
+                document.getElementById('praiseVideoFileInput')?.click();
+            });
+        };
+        window.handlePraiseVideoChange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.type && file.type.startsWith('image/')) {
+                showToast('동영상 파일을 선택하거나 ▶️ 기본 유튜브를 이용해 주세요.', 'ℹ️');
+                e.target.value = '';
+                return;
+            }
+            try {
+                await saveMediaBlob('praiseVideo', file);
+                if (state.praiseVideoUrl) URL.revokeObjectURL(state.praiseVideoUrl);
+                state.praiseVideoUrl = URL.createObjectURL(file);
+                renderFullBodyPhotoStatus();
+                showToast('기본 칭찬 동영상이 등록되었어요!', '🎥');
+                triggerTeacherPraise('기본 칭찬 동영상 등록 완료! 🎥', '이제 아이들이 연습 일기를 쓸 때마다 선생님께서 박수치며 칭찬해 주시는 동영상이 재생됩니다! 💖');
+            } catch (err) {
+                showToast('동영상 저장 중 오류가 발생했어요.', '⚠️');
+            } finally { e.target.value = ''; }
+        };
+
+        window.triggerFullBodyPhotoUpload = () => {
+            ensureCoachPermission(() => document.getElementById('fullBodyPhotoFileInput')?.click());
+        };
+        window.handleFullBodyPhotoChange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 640, 0.88);
+                state.fullBodyPraisePhoto = compressed;
+                setSavedData('rg_fullbody_photo', compressed);
+                renderFullBodyPhotoStatus();
+                showToast('선생님의 실제 박수 사진이 등록되었어요!', '💃');
+                triggerTeacherPraise('실제 박수 사진 등록 완료! 👏', '이제 아이들이 연습 일기를 쓸 때마다 선생님의 박수 사진이 나타나 신나게 응원해 줄 거예요! 💖');
+            } catch (err) {
+                showToast('사진을 불러오는 중 오류가 발생했어요.', '⚠️');
+            } finally { e.target.value = ''; }
+        };
+
+        function renderFullBodyPhotoStatus() {
+            const txt = document.getElementById('fullBodyStatusText');
+            const preview = document.getElementById('practiceFullBodyPreview');
+            if (preview) preview.src = getFullBodyPhotoSrc();
+            if (!txt) return;
+            if (state.praiseVideoUrl) {
+                txt.textContent = '🎥 선생님의 기본 폰 동영상이 등록되어 자동 재생돼요!';
+            } else if (state.praiseYoutubeUrl) {
+                txt.textContent = '▶️ 선생님의 기본 유튜브 영상이 등록되어 자동 재생돼요!';
+            } else if (state.fullBodyPraisePhoto) {
+                txt.textContent = '📷 선생님의 실제 박수 사진이 등록되어 신나게 박수쳐요 👏';
+            } else {
+                txt.textContent = '연습 일기를 남기면 선생님이 나타나 박수쳐요 👏';
+            }
+        }
+
+        // 칭찬 팝업 열기 (레벨 전용 영상 우선 → 없으면 기본 영상/사진 사용)
+        window.triggerTeacherPraise = (customTitle, customMsg, targetLevel) => {
+            const modal = document.getElementById('praiseModal');
+            const photoEl = document.getElementById('praiseTeacherPhoto');
+            const videoEl = document.getElementById('praiseTeacherVideo');
+            const ytEl = document.getElementById('praiseTeacherYoutube');
+            const titleEl = document.getElementById('praiseModalTitle');
+            const msgEl = document.getElementById('praiseModalMessage');
+            const badgeEl = document.getElementById('praiseBadgeLabel');
+            if (!modal || !titleEl || !msgEl) return;
+
+            const lvKey = targetLevel ? String(targetLevel) : '';
+            const lvReward = lvKey ? getLevelRewardInfo(lvKey) : {};
+            const lvVideoUrl = lvKey ? state.levelVideoObjectUrls[lvKey] : '';
+            const lvYtEmbed = lvReward.youtube ? extractYoutubeEmbedUrl(lvReward.youtube) : '';
+
+            const activeVideoUrl = lvVideoUrl || state.praiseVideoUrl;
+            const activeYtEmbed = (!lvVideoUrl && lvYtEmbed) ? lvYtEmbed : (!activeVideoUrl ? extractYoutubeEmbedUrl(state.praiseYoutubeUrl) : '');
+
+            if (badgeEl) {
+                badgeEl.textContent = (lvVideoUrl || lvYtEmbed)
+                    ? `🎬 Lv.${lvKey} 스페셜 축하 영상`
+                    : 'BRAVO · 참 잘했어요!';
+            }
+
+            if (activeVideoUrl && videoEl) {
+                photoEl?.classList.add('hidden');
+                if (ytEl) { ytEl.src = ''; ytEl.classList.add('hidden'); }
+                videoEl.classList.remove('hidden');
+                videoEl.src = activeVideoUrl;
+                videoEl.currentTime = 0;
+                videoEl.play().catch(() => {});
+            } else if (activeYtEmbed && ytEl) {
+                photoEl?.classList.add('hidden');
+                if (videoEl) { videoEl.pause(); videoEl.classList.add('hidden'); }
+                ytEl.classList.remove('hidden');
+                ytEl.src = activeYtEmbed;
+            } else {
+                if (videoEl) { videoEl.pause(); videoEl.classList.add('hidden'); }
+                if (ytEl) { ytEl.src = ''; ytEl.classList.add('hidden'); }
+                if (photoEl) {
+                    photoEl.classList.remove('hidden');
+                    photoEl.src = getFullBodyPhotoSrc();
+                }
+            }
+
+            const who = state.studentName ? `${state.studentName} 친구, ` : '';
+            titleEl.textContent = customTitle || `${who}정말 너무 잘했어요!`;
+            const randomPraise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+            msgEl.textContent = customMsg || (lvReward.message && lvReward.message.trim()) || `${who}${randomPraise}`;
+
+            modal.classList.remove('hidden');
+            if (!activeVideoUrl && !activeYtEmbed) {
+                window.PianoOnly.playPraiseChime();
+            }
+        };
+
+        window.closePraiseModal = () => {
+            const videoEl = document.getElementById('praiseTeacherVideo');
+            if (videoEl) videoEl.pause();
+            const ytEl = document.getElementById('praiseTeacherYoutube');
+            if (ytEl) ytEl.src = '';
+            document.getElementById('praiseModal')?.classList.add('hidden');
+        };
+
+        // 초기 실행
+        window.addEventListener('DOMContentLoaded', async () => {
+            applyCustomApparatusOverrides();
+            updateCoachModeUI();
+            applyAllUniversalTexts();
+            renderAiReplyForTopic('welcome');
+            selectApparatus('hoop');
+            renderFeed();
+
+            const savedDefaultVideoBlob = await loadMediaBlob('praiseVideo');
+            if (savedDefaultVideoBlob) {
+                state.praiseVideoUrl = URL.createObjectURL(savedDefaultVideoBlob);
+            }
+
+            for (const lvKey of Object.keys(state.levelRewards)) {
+                if (state.levelRewards[lvKey]?.hasVideoBlob) {
+                    const blob = await loadMediaBlob(`praiseVideo_lv_${lvKey}`);
+                    if (blob) {
+                        state.levelVideoObjectUrls[lvKey] = URL.createObjectURL(blob);
+                    }
+                }
+            }
+
+            renderStretchChecklist();
+            renderMyPractice();
+            window.PianoOnly.init();
+            setupUniversalTextClickInterceptor();
+            renderSnsMembers();
+        });
+
+        // ================= 누락 복구 핵심 기능: 이미지 압축 / ADMIN 인증 / AI 코치 / 4대 수구 / 클래스 피드 =================
+        function compressImageFile(file, maxSize = 640, quality = 0.85) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxSize || h > maxSize) {
+                            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateCoachModeUI() {
+            const btn = document.getElementById('coachModeBtn');
+            const icon = document.getElementById('coachModeIcon');
+            const label = document.getElementById('coachModeLabel');
+            if (!btn || !icon || !label) return;
+            if (state.isCoachMode) {
+                btn.className = 'cute-bounce px-3 py-1.5 rounded-full gold-foil text-[#0B0719] text-[11px] font-black flex items-center gap-1.5 shadow';
+                icon.textContent = '👑';
+                label.textContent = 'ADMIN ON';
+            } else {
+                btn.className = 'cute-bounce px-3 py-1.5 rounded-full bg-white/10 border border-amber-300/35 text-[11px] font-extrabold text-amber-200 flex items-center gap-1.5';
+                icon.textContent = '🔒';
+                label.textContent = 'ADMIN';
+            }
+        }
+
+        function ensureCoachPermission(callback) {
+            if (state.isCoachMode) {
+                if (callback) callback();
+                return;
+            }
+            state.pendingCoachAction = callback || null;
+            const titleEl = document.getElementById('pinModalTitle');
+            const descEl = document.getElementById('pinModalDesc');
+            const inputEl = document.getElementById('coachPinInput');
+            if (!state.coachPin) {
+                if (titleEl) titleEl.textContent = '🔐 관리자(ADMIN) 새 비밀번호 설정';
+                if (descEl) descEl.textContent = '강희선 선생님만 사용할 비밀번호(4~12자)를 새로 설정해 주세요.';
+            } else {
+                if (titleEl) titleEl.textContent = '🔐 담당자(ADMIN) 비밀번호 확인';
+                if (descEl) descEl.textContent = '강희선 선생님 전용 비밀번호를 입력해 주세요.';
+            }
+            if (inputEl) inputEl.value = '';
+            document.getElementById('coachPinModal')?.classList.remove('hidden');
+            setTimeout(() => inputEl?.focus(), 80);
+        }
+
+        window.toggleCoachMode = () => {
+            if (state.isCoachMode) {
+                state.isCoachMode = false;
+                updateCoachModeUI();
+                showToast('관리자 편집 모드가 잠겼어요.', '🔒');
+            } else {
+                ensureCoachPermission(() => {
+                    state.isCoachMode = true;
+                    updateCoachModeUI();
+                    showToast('관리자 편집 모드가 켜졌어요! 모든 글자·사진을 수정할 수 있습니다.', '👑');
+                });
+            }
+        };
+
+        window.closeCoachPinModal = () => {
+            state.pendingCoachAction = null;
+            document.getElementById('coachPinModal')?.classList.add('hidden');
+        };
+
+        window.submitCoachPin = () => {
+            const val = (document.getElementById('coachPinInput')?.value || '').trim();
+            if (val.length < 4) {
+                showToast('비밀번호를 4자 이상 입력해 주세요!', '⚠️');
+                return;
+            }
+            if (!state.coachPin) {
+                state.coachPin = val;
+                setSavedData('rg_coach_pin', val);
+                state.isCoachMode = true;
+                const cb = state.pendingCoachAction;
+                closeCoachPinModal();
+                updateCoachModeUI();
+                showToast('관리자 비밀번호가 설정되었어요!', '👑');
+                if (cb) cb();
+                return;
+            }
+            if (val === state.coachPin) {
+                state.isCoachMode = true;
+                const cb = state.pendingCoachAction;
+                closeCoachPinModal();
+                updateCoachModeUI();
+                showToast('관리자 인증 완료! 편집 모드가 켜졌어요.', '👑');
+                if (cb) cb();
+            } else {
+                showToast('비밀번호가 일치하지 않습니다!', '❌');
+            }
+        };
+
+        // 대표 프로필 사진 업로드 & 외부 소셜 링크 제어
+        window.triggerHeroPhotoUpload = () => {
+            ensureCoachPermission(() => document.getElementById('heroPhotoFileInput')?.click());
+        };
+        window.handleHeroPhotoChange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 520, 0.88);
+                state.heroPhoto = compressed;
+                setSavedData('rg_hero_photo', compressed);
+                const img = document.getElementById('heroDirectorImg');
+                if (img) img.src = compressed;
+                showToast('선생님 대표 사진이 변경되었어요!', '📸');
+            } catch (err) {
+                showToast('사진을 불러오는 중 오류가 발생했어요.', '⚠️');
+            } finally { e.target.value = ''; }
+        };
+
+        window.openSocialExternal = (type) => {
+            const url = type === 'youtube' ? state.youtubeUrl : state.instagramUrl;
+            if (!url) { showToast('링크 설정에서 주소를 먼저 입력해 주세요!', '⚙️'); return; }
+            window.open(url, '_blank', 'noopener,noreferrer');
+        };
+        window.openSocialSettingsModal = () => {
+            ensureCoachPermission(() => {
+                document.getElementById('instagramUrlInput').value = state.instagramUrl || '';
+                document.getElementById('youtubeUrlInput').value = state.youtubeUrl || '';
+                document.getElementById('socialSettingsModal')?.classList.remove('hidden');
+            });
+        };
+        window.closeSocialSettingsModal = () => document.getElementById('socialSettingsModal')?.classList.add('hidden');
+        window.saveSocialLinks = () => {
+            let ig = (document.getElementById('instagramUrlInput')?.value || '').trim();
+            let yt = (document.getElementById('youtubeUrlInput')?.value || '').trim();
+            if (ig && !ig.startsWith('http')) ig = 'https://' + ig;
+            if (yt && !yt.startsWith('http')) yt = 'https://' + yt;
+            state.instagramUrl = ig || 'https://www.instagram.com';
+            state.youtubeUrl = yt || 'https://www.youtube.com';
+            setSavedData('rg_instagram_url', state.instagramUrl);
+            setSavedData('rg_youtube_url', state.youtubeUrl);
+            closeSocialSettingsModal();
+            showToast('인스타 · 유튜브 주소가 저장되었어요!', '✨');
+        };
+
+        // 제미나이 AI 리듬체조 코치 답변 & 편집
+        const DEFAULT_AI_TOPICS = {
+            welcome: {
+                badge: '💬 강희선 스튜디오 코칭 안내',
+                html: '안녕하세요! <strong class="text-amber-200">강희선 리듬체조 스튜디오 AI 코치</strong>입니다. 🌟<br>아이의 연령이나 궁금한 수구(후프·볼·곤봉·리본), 유연성 훈련에 대해 질문해 주시면 친절히 안내해 드릴게요!'
+            },
+            prep: {
+                badge: '🩰 [첫 수업 준비물 안내]',
+                html: '몸의 선이 잘 보이는 레오타드(또는 몸에 맞는 기능성 운동복)와 토슈즈(하프슈즈), 머리를 단정히 묶을 수 있는 헤어망·핀, 개인 물통을 준비해 주시면 됩니다. 수구는 스튜디오에서 연령에 맞춰 추천해 드려요!<br><span class="text-amber-200 font-bold">💖 이런 준비물이나 기구가 없어도 집에서 그냥 편안한 옷차림으로 따라 하시면 됩니다!</span>'
+            },
+            hoopball: {
+                badge: '⭕ [후프 vs 볼 입문 추천]',
+                html: '입문 친구들에게는 <strong>후프</strong>와 <strong>볼</strong> 모두 아주 좋아요! 손목 회전과 경쾌한 동작을 좋아하면 후프, 부드러운 감각과 유연한 표현력을 기르고 싶다면 볼부터 시작해 보세요 ✨'
+            },
+            split: {
+                badge: '🤸 [안전한 스플릿 유연성 팁]',
+                html: '다리찢기는 억지로 누르기보다 <strong>나비 자세와 런지 스트레칭</strong>으로 고관절을 먼저 따뜻하게 풀어준 뒤, 숨을 길게 내쉬며 하루 15초씩 꾸준히 늘리는 것이 가장 안전합니다!'
+            },
+            ribbon: {
+                badge: '🎀 [리본이 엉키지 않는 기본기]',
+                html: '리본은 팔 전체를 크게 흔들기보다 <strong>손목 스냅으로 작은 동그라미(나선형)</strong>를 끊이지 않고 계속 그려주어야 리본 끝이 바닥에 닿지 않고 예쁘게 춤을 춥니다!'
+            }
+        };
+
+        function detectAiTopicKey(q) {
+            const s = String(q || '');
+            if (s.includes('준비물') || s.includes('복장')) return 'prep';
+            if (s.includes('후프') || s.includes('볼')) return 'hoopball';
+            if (s.includes('스플릿') || s.includes('다리찢기') || s.includes('유연')) return 'split';
+            if (s.includes('리본')) return 'ribbon';
+            return 'custom_' + s.slice(0, 20);
+        }
+
+        function renderAiReplyForTopic(topicKey, customQuestionText = '') {
+            state.currentAiTopicKey = topicKey;
+            const badgeEl = document.getElementById('aiAnswerTopicBadge');
+            const boxEl = document.getElementById('aiAnswerBox');
+            if (!boxEl) return;
+
+            const savedCustom = state.customAiReplies[topicKey];
+            const preset = DEFAULT_AI_TOPICS[topicKey];
+
+            if (badgeEl) {
+                badgeEl.textContent = preset ? preset.badge : `💬 질문: ${customQuestionText || '맞춤 코칭 안내'}`;
+            }
+
+            if (savedCustom !== undefined) {
+                boxEl.innerHTML = savedCustom.replace(/\n/g, '<br>');
+            } else if (preset) {
+                boxEl.innerHTML = preset.html;
+            } else {
+                boxEl.innerHTML = `<strong class="text-amber-200">"${customQuestionText}"</strong>에 대한 강희선 스튜디오 팁입니다! 🌟<br>모든 동작은 바른 척추 정렬과 발끝 포인에서 시작해요. 연습실 탭의 <strong>[그림 보기 🎨]</strong>를 함께 보며 천천히 따라 해보세요!`;
+            }
+        }
+
+        window.askQuickTopic = (question) => {
+            const input = document.getElementById('aiQuestionInput');
+            if (input) input.value = question;
+            const key = detectAiTopicKey(question);
+            renderAiReplyForTopic(key, question);
+            window.PianoOnly.playSoftChime();
+        };
+
+        window.handleAiAsk = (e) => {
+            e.preventDefault();
+            const input = document.getElementById('aiQuestionInput');
+            const q = (input?.value || '').trim();
+            if (!q) { showToast('궁금한 내용을 입력해 주세요!', '✨'); return; }
+            const key = detectAiTopicKey(q);
+            renderAiReplyForTopic(key, q);
+            window.PianoOnly.playSoftChime();
+        };
+
+        window.openAiReplyEditModal = () => {
+            ensureCoachPermission(() => {
+                const boxEl = document.getElementById('aiAnswerBox');
+                const plain = (boxEl?.innerHTML || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
+                document.getElementById('editAiReplyTextarea').value = plain;
+                document.getElementById('aiReplyEditModal')?.classList.remove('hidden');
+            });
+        };
+        window.closeAiReplyEditModal = () => document.getElementById('aiReplyEditModal')?.classList.add('hidden');
+        window.saveCurrentAiReply = () => {
+            const val = (document.getElementById('editAiReplyTextarea')?.value || '').trim();
+            if (!val) { showToast('안내 문구를 입력해 주세요!', '⚠️'); return; }
+            state.customAiReplies[state.currentAiTopicKey] = val;
+            setSavedData('rg_custom_ai_replies', state.customAiReplies);
+            renderAiReplyForTopic(state.currentAiTopicKey);
+            closeAiReplyEditModal();
+            showToast('코칭 안내 문구가 수정되어 저장되었어요!', '✨');
+        };
+        window.resetCurrentAiReply = () => {
+            delete state.customAiReplies[state.currentAiTopicKey];
+            setSavedData('rg_custom_ai_replies', state.customAiReplies);
+            renderAiReplyForTopic(state.currentAiTopicKey);
+            closeAiReplyEditModal();
+            showToast('기본 안내 문구로 복원되었어요.', '🔄');
+        };
+
+        // 4대 수구(후프·볼·곤봉·리본) 선택 & 사진 교체 & 글자 수정
+        function updateApparatusThumbnails() {
+            ['hoop', 'ball', 'clubs', 'ribbon'].forEach(k => {
+                const thumbEl = document.getElementById(`app-thumb-${k}`);
+                if (!thumbEl) return;
+                const photo = state.apparatusPhotos[k];
+                if (photo) {
+                    thumbEl.innerHTML = `<img src="${photo}" alt="${APPARATUS_DATA[k].name}" class="w-10 h-10 rounded-full object-cover border border-amber-300/70 shadow">`;
+                } else {
+                    thumbEl.innerHTML = APPARATUS_DATA[k].emoji;
+                }
+            });
+        }
+
+        window.selectApparatus = (key) => {
+            state.selectedApparatus = key;
+            ['hoop', 'ball', 'clubs', 'ribbon'].forEach(k => {
+                const btn = document.getElementById(`app-btn-${k}`);
+                if (!btn) return;
+                btn.className = k === key
+                    ? 'cute-bounce p-2 rounded-2xl border border-amber-300/60 bg-amber-400/20 text-center flex flex-col items-center justify-center shadow'
+                    : 'cute-bounce p-2 rounded-2xl border border-white/10 bg-white/5 text-center flex flex-col items-center justify-center opacity-80';
+            });
+            updateApparatusThumbnails();
+
+            const item = APPARATUS_DATA[key];
+            const card = document.getElementById('apparatusDetailCard');
+            if (!card || !item) return;
+
+            const customPhoto = state.apparatusPhotos[key];
+            const editClass = state.isCoachMode ? 'underline decoration-dashed decoration-amber-300 cursor-pointer' : '';
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h4 onclick="editApparatusField('${key}', 'title', '수구 제목 수정')" class="text-sm font-black text-amber-200 truncate ${editClass}">${item.title}</h4>
+                        <span onclick="editApparatusField('${key}', 'level', '추천 단계 배지 수정')" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-[10px] font-bold text-amber-100 shrink-0 ${editClass}">${item.level}</span>
+                    </div>
+                    <button type="button" onclick="triggerApparatusPhotoUpload('${key}')" class="cute-bounce px-2.5 py-1 rounded-full bg-white/10 border border-amber-300/45 text-[10px] font-extrabold text-amber-200 shrink-0">
+                        📷 사진 변경
+                    </button>
+                </div>
+
+                ${customPhoto ? `
+                    <div class="relative w-full h-44 rounded-2xl overflow-hidden border border-amber-300/35 mb-2.5 bg-black/40">
+                        <img src="${customPhoto}" alt="${item.name}" class="w-full h-full object-cover">
+                        ${state.isCoachMode ? `
+                            <button type="button" onclick="removeApparatusPhoto('${key}')" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-black/75 border border-rose-400/50 text-[10px] font-bold text-rose-200">
+                                사진 삭제 ✕
+                            </button>
+                        ` : ''}
+                    </div>
+                ` : ''}
+
+                <p onclick="editApparatusField('${key}', 'summary', '수구 소개 설명 수정')" class="text-xs text-slate-200 leading-relaxed mb-2 ${editClass}">
+                    ${item.summary}
+                </p>
+                <div onclick="editApparatusField('${key}', 'tips', '코칭 포인트 수정')" class="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 text-[11px] text-amber-100 leading-relaxed ${editClass}">
+                    💡 <strong>코칭 포인트:</strong> ${item.tips}
+                </div>
+            `;
+        };
+
+        window.triggerApparatusPhotoUpload = (key) => {
+            ensureCoachPermission(() => {
+                state.selectedApparatus = key;
+                document.getElementById('apparatusPhotoFileInput')?.click();
+            });
+        };
+
+        window.handleApparatusPhotoChange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const key = state.selectedApparatus || 'hoop';
+            try {
+                const compressed = await compressImageFile(file, 640, 0.86);
+                state.apparatusPhotos[key] = compressed;
+                setSavedData('rg_apparatus_photos', state.apparatusPhotos);
+                selectApparatus(key);
+                showToast(`${APPARATUS_DATA[key].name} 사진이 변경되었어요!`, '📸');
+            } catch (err) {
+                showToast('사진을 등록하는 중 오류가 발생했어요.', '⚠️');
+            } finally { e.target.value = ''; }
+        };
+
+        window.removeApparatusPhoto = (key) => {
+            ensureCoachPermission(() => {
+                state.apparatusPhotos[key] = '';
+                setSavedData('rg_apparatus_photos', state.apparatusPhotos);
+                selectApparatus(key);
+                showToast(`${APPARATUS_DATA[key].name} 사진이 기본 아이콘으로 복원되었어요.`, '🔄');
+            });
+        };
+
+        // 클래스 · 무대 피드 렌더링
+        function renderFeed() {
+            const list = document.getElementById('classFeedList');
+            if (!list) return;
+            const items = state.currentFilter === 'all'
+                ? state.posts
+                : state.posts.filter(p => p.category === state.currentFilter);
+
+            if (items.length === 0) {
+                list.innerHTML = `<div class="p-6 rounded-2xl bg-[#160F30] border border-white/10 text-center text-xs text-slate-400">등록된 레슨 게시물이 없습니다.</div>`;
+                return;
+            }
+
+            list.innerHTML = items.map(post => {
+                const ytEmbed = extractYoutubeEmbedUrl(post.youtube);
+                return `
+                    <article class="rounded-[24px] p-4 bg-[#160F30] border border-white/10 shadow-lg space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-[10px] font-black text-amber-200">${post.category}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] text-slate-400">${post.date || ''}</span>
+                                ${state.isCoachMode ? `
+                                    <button type="button" onclick="editClassPost(${post.id})" class="px-2 py-0.5 rounded-full bg-white/10 border border-amber-300/40 text-[10px] font-bold text-amber-200">✏️ 수정</button>
+                                    <button type="button" onclick="deleteClassPost(${post.id})" class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[10px] font-bold text-rose-200">삭제</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-black text-white leading-snug">${post.title}</h3>
+                        ${ytEmbed ? `
+                            <div class="w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
+                                <iframe src="${ytEmbed.replace('autoplay=1', 'autoplay=0')}" class="w-full h-full border-0" allowfullscreen></iframe>
+                            </div>
+                        ` : ''}
+                        <p class="text-xs text-slate-300 leading-relaxed">${(post.desc || '').replace(/\n/g, '<br>')}</p>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ================= 만능 글자 편집 시스템 (주인 비밀번호 인증 시 모든 글자 수정 가능) =================
+        state.customTexts = getSavedData('rg_universal_texts', {});
+        state.customApparatusData = getSavedData('rg_custom_apparatus_data', {});
+        state.customLevelTexts = getSavedData('rg_custom_level_texts', {});
+        const DEFAULT_UNIVERSAL_TEXTS = {};
+        let currentUniversalEditCtx = null;
+
+        function applyAllUniversalTexts() {
+            document.querySelectorAll('[data-edit-key]').forEach(el => {
+                const key = el.getAttribute('data-edit-key');
+                if (!DEFAULT_UNIVERSAL_TEXTS[key]) {
+                    DEFAULT_UNIVERSAL_TEXTS[key] = el.innerHTML;
+                }
+                if (state.customTexts[key] !== undefined) {
+                    el.innerHTML = state.customTexts[key].replace(/\n/g, '<br>');
+                }
+            });
+            const heroImg = document.getElementById('heroDirectorImg');
+            if (heroImg) {
+                heroImg.src = state.heroPhoto || window.KANG_DEFAULT_PORTRAIT;
+            }
+        }
+
+        function applyCustomApparatusOverrides() {
+            ['hoop', 'ball', 'clubs', 'ribbon'].forEach(k => {
+                const ov = state.customApparatusData[k];
+                if (ov && APPARATUS_DATA[k]) {
+                    Object.assign(APPARATUS_DATA[k], ov);
+                }
+            });
+        }
+
+        // getLevelTrainingData 결과를 선생님 커스텀 수정 내역으로 덮어쓰기
+        const _origGetLevelTrainingData = getLevelTrainingData;
+        getLevelTrainingData = function(level) {
+            const base = _origGetLevelTrainingData(level);
+            const ov = state.customLevelTexts[String(base.level)];
+            if (!ov) return base;
+            if (ov.tier) base.tier = ov.tier;
+            if (ov.title) base.title = ov.title;
+            if (ov.items) {
+                base.items = base.items.map((it, idx) => {
+                    const itemOv = ov.items[idx];
+                    if (!itemOv) return it;
+                    return {
+                        ...it,
+                        text: itemOv.text || it.text,
+                        tip: itemOv.tip || it.tip
+                    };
+                });
+            }
+            return base;
+        };
+
+        // updateCoachModeUI 확장: ADMIN ON 시 모든 편집 UI 활성화
+        const _origUpdateCoachModeUI = updateCoachModeUI;
+        updateCoachModeUI = function() {
+            _origUpdateCoachModeUI();
+            document.body.classList.toggle('admin-editing', !!state.isCoachMode);
+            const banner = document.getElementById('adminEditBanner');
+            if (banner) banner.classList.toggle('hidden', !state.isCoachMode);
+            selectApparatus(state.selectedApparatus || 'hoop');
+            renderFeed();
+            renderStretchChecklist();
+            renderSnsMembers();
+        };
+
+        function setupUniversalTextClickInterceptor() {
+            document.addEventListener('click', (e) => {
+                if (!state.isCoachMode) return;
+                const target = e.target.closest('[data-edit-key]');
+                if (!target) return;
+                e.preventDefault();
+                e.stopPropagation();
+                const key = target.getAttribute('data-edit-key');
+                openUniversalModal({
+                    title: '✏️ 화면 문구 직접 수정',
+                    hint: '이 위치에 표시될 글자를 원하시는 내용으로 자유롭게 수정해 주세요.',
+                    value: target.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim(),
+                    onSave: (val) => {
+                        state.customTexts[key] = val;
+                        setSavedData('rg_universal_texts', state.customTexts);
+                        target.innerHTML = val.replace(/\n/g, '<br>');
+                    },
+                    onReset: () => {
+                        delete state.customTexts[key];
+                        setSavedData('rg_universal_texts', state.customTexts);
+                        if (DEFAULT_UNIVERSAL_TEXTS[key] !== undefined) {
+                            target.innerHTML = DEFAULT_UNIVERSAL_TEXTS[key];
+                        }
+                    }
+                });
+            }, true);
+        }
+
+        function openUniversalModal(ctx) {
+            currentUniversalEditCtx = ctx;
+            document.getElementById('universalEditTitle').textContent = ctx.title || '✏️ 글자 직접 수정';
+            document.getElementById('universalEditHint').textContent = ctx.hint || '수정 후 저장하기를 누르세요.';
+            document.getElementById('universalEditTextarea').value = ctx.value || '';
+            document.getElementById('universalTextEditModal')?.classList.remove('hidden');
+        }
+        window.closeUniversalTextEditModal = () => {
+            currentUniversalEditCtx = null;
+            document.getElementById('universalTextEditModal')?.classList.add('hidden');
+        };
+        window.saveUniversalTextEdit = () => {
+            const val = (document.getElementById('universalEditTextarea')?.value || '').trim();
+            if (!val) { showToast('내용을 입력해 주세요!', '⚠️'); return; }
+            if (currentUniversalEditCtx?.onSave) currentUniversalEditCtx.onSave(val);
+            closeUniversalTextEditModal();
+            showToast('수정하신 글자가 영구 저장되었어요!', '✨');
+        };
+        window.resetUniversalTextEdit = () => {
+            if (currentUniversalEditCtx?.onReset) currentUniversalEditCtx.onReset();
+            closeUniversalTextEditModal();
+            showToast('원래 기본 문구로 복원되었어요.', '🔄');
+        };
+
+        window.openHeroTitleEditModal = () => {
+            ensureCoachPermission(() => {
+                const el = document.getElementById('heroMainTitle');
+                openUniversalModal({
+                    title: '✏️ 스튜디오 메인 타이틀 수정',
+                    hint: '줄바꿈(엔터)을 넣으면 두 줄로 예쁘게 표시됩니다.',
+                    value: (el?.innerHTML || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim(),
+                    onSave: (val) => {
+                        state.customTexts['hero_main_title'] = val;
+                        setSavedData('rg_universal_texts', state.customTexts);
+                        if (el) el.innerHTML = val.replace(/\n/g, '<br>');
+                    },
+                    onReset: () => {
+                        delete state.customTexts['hero_main_title'];
+                        setSavedData('rg_universal_texts', state.customTexts);
+                        if (el && DEFAULT_UNIVERSAL_TEXTS['hero_main_title']) el.innerHTML = DEFAULT_UNIVERSAL_TEXTS['hero_main_title'];
+                    }
+                });
+            });
+        };
+
+        window.editApparatusField = (key, field, modalTitle) => {
+            if (!state.isCoachMode) return;
+            openUniversalModal({
+                title: `✏️ ${modalTitle}`,
+                hint: '수구 안내 문구를 선생님만의 스타일로 수정해 주세요.',
+                value: APPARATUS_DATA[key][field] || '',
+                onSave: (val) => {
+                    APPARATUS_DATA[key][field] = val;
+                    if (!state.customApparatusData[key]) state.customApparatusData[key] = {};
+                    state.customApparatusData[key][field] = val;
+                    setSavedData('rg_custom_apparatus_data', state.customApparatusData);
+                    selectApparatus(key);
+                },
+                onReset: () => {
+                    if (state.customApparatusData[key]) {
+                        delete state.customApparatusData[key][field];
+                        setSavedData('rg_custom_apparatus_data', state.customApparatusData);
+                    }
+                    showToast('새로고침 시 기본값으로 복원됩니다.', '🔄');
+                }
+            });
+        };
+
+        window.editLevelMeta = (lv, field, modalTitle) => {
+            if (!state.isCoachMode) return;
+            const lvData = getLevelTrainingData(lv);
+            openUniversalModal({
+                title: `✏️ ${modalTitle}`,
+                hint: `Lv.${lv} 단계에 표시될 문구를 수정합니다.`,
+                value: lvData[field] || '',
+                onSave: (val) => {
+                    const k = String(lv);
+                    if (!state.customLevelTexts[k]) state.customLevelTexts[k] = {};
+                    state.customLevelTexts[k][field] = val;
+                    setSavedData('rg_custom_level_texts', state.customLevelTexts);
+                    renderStretchChecklist();
+                },
+                onReset: () => {
+                    const k = String(lv);
+                    if (state.customLevelTexts[k]) {
+                        delete state.customLevelTexts[k][field];
+                        setSavedData('rg_custom_level_texts', state.customLevelTexts);
+                    }
+                    renderStretchChecklist();
+                }
+            });
+        };
+
+        window.editLevelPoseItem = (lv, idx) => {
+            ensureCoachPermission(() => {
+                const lvData = getLevelTrainingData(lv);
+                const item = lvData.items[idx];
+                if (!item) return;
+                openUniversalModal({
+                    title: `✏️ Lv.${lv} · ${idx + 1}번 동작 문구 수정`,
+                    hint: '체크리스트에 보일 동작 제목과 횟수를 자유롭게 수정하세요.',
+                    value: item.text,
+                    onSave: (val) => {
+                        const k = String(lv);
+                        if (!state.customLevelTexts[k]) state.customLevelTexts[k] = { items: {} };
+                        if (!state.customLevelTexts[k].items) state.customLevelTexts[k].items = {};
+                        const prev = state.customLevelTexts[k].items[idx] || {};
+                        state.customLevelTexts[k].items[idx] = { ...prev, text: val };
+                        setSavedData('rg_custom_level_texts', state.customLevelTexts);
+                        renderStretchChecklist();
+                    },
+                    onReset: () => {
+                        const k = String(lv);
+                        if (state.customLevelTexts[k]?.items?.[idx]) {
+                            delete state.customLevelTexts[k].items[idx].text;
+                            setSavedData('rg_custom_level_texts', state.customLevelTexts);
+                        }
+                        renderStretchChecklist();
+                    }
+                });
+            });
+        };
+
+        window.editCurrentPoseText = () => {
+            ensureCoachPermission(() => {
+                const lv = state.currentLevel;
+                const idx = state.activePoseIndex;
+                const lvData = getLevelTrainingData(lv);
+                const item = lvData.items[idx];
+                if (!item) return;
+                openUniversalModal({
+                    title: `✏️ Lv.${lv} · ${idx + 1}번 따라하기 팁 수정`,
+                    hint: '그림 아래에 나오는 선생님의 코칭 팁을 수정합니다.',
+                    value: item.tip,
+                    onSave: (val) => {
+                        const k = String(lv);
+                        if (!state.customLevelTexts[k]) state.customLevelTexts[k] = { items: {} };
+                        if (!state.customLevelTexts[k].items) state.customLevelTexts[k].items = {};
+                        const prev = state.customLevelTexts[k].items[idx] || {};
+                        state.customLevelTexts[k].items[idx] = { ...prev, tip: val };
+                        setSavedData('rg_custom_level_texts', state.customLevelTexts);
+                        document.getElementById('poseModalTip').textContent = val;
+                    },
+                    onReset: () => {
+                        const k = String(lv);
+                        if (state.customLevelTexts[k]?.items?.[idx]) {
+                            delete state.customLevelTexts[k].items[idx].tip;
+                            setSavedData('rg_custom_level_texts', state.customLevelTexts);
+                        }
+                        openPoseGuideModal(idx);
+                    }
+                });
+            });
+        };
+
+        window.editClassPost = (postId) => {
+            ensureCoachPermission(() => {
+                const post = state.posts.find(p => p.id === postId);
+                if (!post) return;
+                openUniversalModal({
+                    title: '✏️ 클래스 게시물 내용 수정 (첫 줄: 제목 / 둘째 줄부터: 설명)',
+                    hint: '첫 번째 줄은 제목으로, 두 번째 줄부터는 상세 설명으로 저장됩니다.',
+                    value: `${post.title}\n${post.desc || ''}`,
+                    onSave: (val) => {
+                        const lines = val.split('\n');
+                        post.title = lines[0].trim() || post.title;
+                        post.desc = lines.slice(1).join('\n').trim();
+                        setSavedData('rg_posts', state.posts);
+                        renderFeed();
+                    },
+                    onReset: () => renderFeed()
+                });
+            });
+        };
+
+        window.deleteClassPost = (postId) => {
+            ensureCoachPermission(() => {
+                state.posts = state.posts.filter(p => p.id !== postId);
+                setSavedData('rg_posts', state.posts);
+                renderFeed();
+                showToast('게시물이 삭제되었어요.', '🗑️');
+            });
+        };
+    </script>
+</body>
+</html>
